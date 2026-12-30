@@ -38,7 +38,7 @@ Run the same command again to update. To remove it: `bash ~/.local/share/rooster
 | Linux | [rooster-linux.AppImage](https://github.com/TurboNZL/rooster/releases/latest/download/rooster-linux.AppImage) |
 | Windows | [rooster-windows.exe](https://github.com/TurboNZL/rooster/releases/latest/download/rooster-windows.exe) |
 
-The app asks for your page's address the first time. The Linux file has to be made executable before it opens. The Windows app isn't signed, so Windows warns about it. On Android, sign in to claude.ai with an email code, because Google blocks its sign-in inside apps like this one. On an iPhone, open the page in Safari and use Share, then Add to Home Screen.
+The app asks for your page's address the first time. The Linux file has to be made executable before it opens, and needs FUSE 2 (on Ubuntu: `sudo apt install libfuse2t64`). The Windows app isn't signed, so Windows warns about it. On Android, sign in to claude.ai with an email code, because Google blocks its sign-in inside apps like this one. On an iPhone, open the page in Safari and use Share, then Add to Home Screen.
 
 ## Who can reach it
 
