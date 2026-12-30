@@ -2,9 +2,9 @@
 
 # Rooster
 
-One private page for Claude Code on all your own computers, with apps for Linux, Windows and Android.
+My Material 3 Expressive harness for Claude Code on Linux, built on [TurboEngine](https://github.com/TurboNZL/turboengine). It isn't a TurboSuite app.
 
-This is an unofficial project. It isn't made or endorsed by Anthropic. It runs the normal Claude Code you've already installed and signed in to, and never reads your password or sign-in keys.
+It's one private page for all your own computers, with apps for Linux, Windows and Android. It runs the normal Claude Code you've already installed and signed in to, and never reads your password or sign-in keys.
 
 ## What it does
 
@@ -12,7 +12,11 @@ This is an unofficial project. It isn't made or endorsed by Anthropic. It runs t
 - **Several computers:** switch between them at the top left, without the page reloading.
 - **Files and terminal:** browse, edit, upload and download files, or open the chat's own terminal.
 - **claude.ai inside:** the apps show claude.ai next to your chats, with a separate sign-in for each account. A browser can't do this, because claude.ai doesn't allow itself to be shown inside other websites.
-- **Two accounts:** if you have two, you can move a chat from one to the other yourself. Rooster never switches accounts for you, and Anthropic's terms still apply to both.
+- **Accounts:** add as many as you have, name them and give each a colour. Rooster never switches accounts for you, and Anthropic's terms still apply to all of them.
+- **Moving chats:** send a chat to another account or another computer. It's copied and opened there, then the original stops and its messages are kept.
+- **Chat manager:** archive, group, export, import and delete many chats at once. Deleted chats can be restored for 30 days.
+- **Usage:** see your limits, what used them, how full each chat's context is, and how the computer is doing, with recommendations worked out on your own computer.
+- **Models, effort and slash commands:** pick them under the message box, or type `/`.
 
 ## Set it up
 
@@ -27,6 +31,8 @@ You need Linux (or Windows with WSL), [Claude Code](https://claude.com/claude-co
    It says what it will do and asks before changing anything. At the end it gives you an address.
 2. Open that address on any device signed in to the same Tailscale account.
 3. To add another computer, press **+** at the top left of the page and follow the steps.
+
+An exported chat is a `.tgz` file with one folder per chat. It holds everything Claude read in that chat, so share it with care.
 
 Run the same command again to update. To remove it: `bash ~/.local/share/rooster/setup.sh --remove`
 
@@ -44,7 +50,7 @@ The app asks for your page's address the first time. The Linux file has to be ma
 
 The page is only served through Tailscale, and only to the Tailscale account that set it up. Anyone with that account can control Claude Code, use a terminal as you and change your files on every computer you add, so protect it with two-step sign-in. Don't put the page on the public internet.
 
-Files deleted in the page go to `~/.local/state/rooster/trash` and are removed after 30 days.
+Files and chats deleted in the page go to `~/.local/state/rooster/trash` and are removed after 30 days.
 
 ## Settings
 
@@ -55,7 +61,7 @@ Settings are in `~/.local/share/rooster/config.json`. Restart with `systemctl --
 | `device` | This computer's name on the page |
 | `work` | The folder the Files view starts in, and can't leave |
 | `hideDots` | Hide files and folders that start with a dot, and refuse to open them |
-| `accounts` | Claude Code settings folders, one per account (`a` and `b`) |
+| `accounts` | Claude Code settings folders, one per account, each named with one letter. Accounts added on the page are kept in `accounts.json` in the state folder |
 | `owner` | The Tailscale sign-in that's allowed in |
 
 ## Working on it

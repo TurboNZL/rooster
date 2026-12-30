@@ -1,10 +1,11 @@
 // Status line: save this account's usage for the page, then show the person's own status line, if they have one.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
 const HOME = os.homedir(), input = fs.readFileSync(0, 'utf8'), dir = process.env.CLAUDE_CONFIG_DIR || HOME + '/.claude';
-try { const cfg = JSON.parse(fs.readFileSync(process.env.ROOSTER_CONFIG || import.meta.dirname + '/config.json', 'utf8')), acc = cfg.accounts || { a: { dir: HOME + '/.claude' } }, k = Object.keys(acc).find(k => path.resolve(acc[k].dir) === path.resolve(dir)), d = JSON.parse(input);
-  if (k && d.rate_limits) { const f = `${cfg.state || HOME + '/.local/state/rooster'}/usage-${k}.json`; let was = {}; try { was = JSON.parse(fs.readFileSync(f, 'utf8')).rate_limits } catch {}
+try { const cfg = JSON.parse(fs.readFileSync(process.env.ROOSTER_CONFIG || import.meta.dirname + '/config.json', 'utf8')), S = cfg.state || HOME + '/.local/state/rooster', more = (() => { try { return JSON.parse(fs.readFileSync(S + '/accounts.json', 'utf8')) } catch { return {} } })(), acc = { ...more, ...(cfg.accounts || { a: { dir: HOME + '/.claude' } }) }, k = Object.keys(acc).find(k => path.resolve(acc[k].dir) === path.resolve(dir)), d = JSON.parse(input);
+  if (k && d.rate_limits) { const f = `${S}/usage-${k}.json`; let was = {}; try { was = JSON.parse(fs.readFileSync(f, 'utf8')).rate_limits } catch {}
     const out = { ...was }; let news = false; // idle chats repeat old numbers: within one window usage only goes up, and an older window never replaces a newer one
     for (const [n, w] of Object.entries(d.rate_limits)) { const o = was[n]; if (!o || !w || (w.resets_at || 0) > (o.resets_at || 0) + 60 || (Math.abs((w.resets_at || 0) - (o.resets_at || 0)) <= 60 && w.used_percentage >= o.used_percentage)) { out[n] = w; news = true } }
-    if (news) { fs.writeFileSync(f + process.pid, JSON.stringify({ at: Date.now(), rate_limits: out })); fs.renameSync(f + process.pid, f) } } } catch {}
+    if (news) { fs.writeFileSync(f + process.pid, JSON.stringify({ at: Date.now(), rate_limits: out })); fs.renameSync(f + process.pid, f) } }
+  const c = d.context_window; if (k && c && /^[0-9a-f-]{36}$/.test(d.session_id)) { const f = `${S}/ctx/${d.session_id}.json`, t = JSON.stringify({ model: d.model?.id, name: d.model?.display_name, effort: d.effort?.level, used: c.total_input_tokens, size: c.context_window_size, pct: c.used_percentage }); let was; try { was = fs.readFileSync(f, 'utf8') } catch {} if (was !== t) { fs.mkdirSync(S + '/ctx', { recursive: true, mode: 0o700 }); fs.writeFileSync(f + process.pid, t); fs.renameSync(f + process.pid, f) } } } catch {}
 let cmd; try { cmd = JSON.parse(fs.readFileSync(dir + '/settings.json', 'utf8')).statusLine?.command } catch {}
 if (cmd) process.stdout.write(spawnSync('/bin/sh', ['-c', cmd], { input, encoding: 'utf8' }).stdout || '');

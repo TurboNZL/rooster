@@ -50,7 +50,7 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final int PICK = 1;
     private static final String SHIM = "(()=>{if(window!==top)return;const s=(...a)=>roosterBridge.postMessage(JSON.stringify(a));let f;"
-        + "window.rooster={show:(k,u,b)=>s('show',k,u,b.x,b.y,b.width,b.height),hide:()=>s('hide'),cover:on=>s('cover',!!on),open:(k,u)=>s('open',k,u),forget:()=>s('forget'),onLink:g=>{f=g},link:u=>f&&f(u)}})()";
+        + "window.rooster={show:(k,u,b)=>s('show',k,u,b.x,b.y,b.width,b.height),hide:()=>s('hide'),cover:on=>s('cover',!!on),open:(k,u)=>s('open',k,u),nav:(k,w)=>s('nav',k,w),forget:()=>s('forget'),onLink:g=>{f=g},link:u=>f&&f(u)}})()";
     private SharedPreferences prefs;
     private FrameLayout root;
     private WebView page;
@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
             switch (a.getString(0)) {
                 case "show": {
                     String k = a.getString(1), url = a.getString(2);
-                    if (!(k.equals("a") || k.equals("b")) || !isClaude(Uri.parse(url))) return;
+                    if (!k.matches("[a-z]") || !isClaude(Uri.parse(url))) return;
                     WebView w = claude.get(k); if (w == null) w = view(k);
                     float d = getResources().getDisplayMetrics().density;
                     FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Math.round((float) a.getDouble(5) * d), Math.round((float) a.getDouble(6) * d));
@@ -211,6 +211,7 @@ public class MainActivity extends Activity {
                 case "hide": shown = null; place(); return;
                 case "cover": covered = a.getBoolean(1); place(); return;
                 case "open": { Uri u = Uri.parse(a.getString(2)); if (isClaude(u)) outside(u); return; }
+                case "nav": { WebView w = claude.get(a.getString(1)); if (w == null) return; if ("back".equals(a.getString(2))) { if (w.canGoBack()) w.goBack(); } else w.reload(); return; }
                 case "forget": connect(home, "");
             }
         } catch (org.json.JSONException e) { /* not one of ours */ }
