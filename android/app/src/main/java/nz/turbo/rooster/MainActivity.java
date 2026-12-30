@@ -43,6 +43,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -50,12 +51,15 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final int PICK = 1;
     private static final String SHIM = "(()=>{if(window!==top)return;const s=(...a)=>roosterBridge.postMessage(JSON.stringify(a));let f;"
-        + "window.rooster={show:(k,u,b)=>s('show',k,u,b.x,b.y,b.width,b.height),hide:()=>s('hide'),cover:on=>s('cover',!!on),open:(k,u)=>s('open',k,u),nav:(k,w)=>s('nav',k,w),forget:()=>s('forget'),onLink:g=>{f=g},link:u=>f&&f(u)}})()";
+        + "window.rooster={show:(k,u,b,t)=>s('show',k,u,b.x,b.y,b.width,b.height,t||''),hide:()=>s('hide'),cover:on=>s('cover',!!on),open:(k,u)=>s('open',k,u),nav:(k,w)=>s('nav',k,w),forget:()=>s('forget'),onLink:g=>{f=g},link:u=>f&&f(u)}})()";
     private SharedPreferences prefs;
     private FrameLayout root;
     private WebView page;
     private String home = "";
-    private final Map<String, WebView> claude = new HashMap<>();
+    /** One live claude.ai page per chat and account ("a:chat id"), least recently shown first. */
+    private final Map<String, WebView> claude = new LinkedHashMap<>(8, .75f, true);
+    private final Map<String, String> left = new HashMap<>();
+    private static final int KEEP = 3;
     private final Map<String, String> asked = new HashMap<>();
     private String shown;
     private boolean covered;
@@ -98,7 +102,7 @@ public class MainActivity extends Activity {
 
     private void clear() {
         for (WebView w : claude.values()) { root.removeView(w); w.destroy(); }
-        claude.clear(); asked.clear(); shown = null; covered = false;
+        claude.clear(); asked.clear(); left.clear(); shown = null; covered = false;
         root.removeAllViews();
         if (page != null) { page.destroy(); page = null; }
     }
@@ -198,20 +202,21 @@ public class MainActivity extends Activity {
             org.json.JSONArray a = new org.json.JSONArray(text);
             switch (a.getString(0)) {
                 case "show": {
-                    String k = a.getString(1), url = a.getString(2);
-                    if (!k.matches("[a-z]") || !isClaude(Uri.parse(url))) return;
-                    WebView w = claude.get(k); if (w == null) w = view(k);
+                    String k = a.getString(1), url = a.getString(2), tab = a.optString(7), id = k + ":" + tab;
+                    if (!k.matches("[a-z]") || !tab.matches("[\\w-]{0,64}") || !isClaude(Uri.parse(url))) return;
+                    WebView w = claude.get(id); boolean fresh = w == null; if (fresh) w = view(id, k);
                     float d = getResources().getDisplayMetrics().density;
                     FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Math.round((float) a.getDouble(5) * d), Math.round((float) a.getDouble(6) * d));
                     p.leftMargin = Math.round((float) a.getDouble(3) * d); p.topMargin = Math.round((float) a.getDouble(4) * d);
                     w.setLayoutParams(p);
-                    if (!url.equals(asked.get(k))) { asked.put(k, url); w.loadUrl(url); }
-                    shown = k; place(); return;
+                    boolean same = url.equals(asked.get(id));
+                    if (!same || fresh) { w.loadUrl(same && left.get(id) != null ? left.get(id) : url); asked.put(id, url); }
+                    shown = id; place(); return;
                 }
                 case "hide": shown = null; place(); return;
                 case "cover": covered = a.getBoolean(1); place(); return;
                 case "open": { Uri u = Uri.parse(a.getString(2)); if (isClaude(u)) outside(u); return; }
-                case "nav": { WebView w = claude.get(a.getString(1)); if (w == null) return; if ("back".equals(a.getString(2))) { if (w.canGoBack()) w.goBack(); } else w.reload(); return; }
+                case "nav": { WebView w = shown == null || !shown.startsWith(a.getString(1) + ":") ? null : claude.get(shown); if (w == null) return; if ("back".equals(a.getString(2))) { if (w.canGoBack()) w.goBack(); } else w.reload(); return; }
                 case "forget": connect(home, "");
             }
         } catch (org.json.JSONException e) { /* not one of ours */ }
@@ -219,16 +224,22 @@ public class MainActivity extends Activity {
 
     private void place() { for (Map.Entry<String, WebView> e : claude.entrySet()) e.getValue().setVisibility(e.getKey().equals(shown) && !covered ? View.VISIBLE : View.INVISIBLE); }
 
-    private WebView view(String k) {
+    private WebView view(String id, String k) {
+        while (claude.size() >= KEEP) { // the one unused longest closes; its address is kept
+            Map.Entry<String, WebView> old = claude.entrySet().iterator().next();
+            WebView o = old.getValue(); String at = o.getUrl();
+            if (at != null && isClaude(Uri.parse(at))) left.put(old.getKey(), at);
+            claude.remove(old.getKey()); root.removeView(o); o.destroy();
+        }
         WebView w = new WebView(this);
         WebViewCompat.setProfile(w, "claude-" + k); // has to come before anything else touches it
         settings(w);
-        w.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(24)); } });
+        w.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(28)); } });
         w.setClipToOutline(true);
         w.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { Uri u = r.getUrl(); if (!r.isForMainFrame() || isClaude(u)) return false; outside(u); return true; }
         });
-        root.addView(w); claude.put(k, w);
+        root.addView(w); claude.put(id, w);
         return w;
     }
 

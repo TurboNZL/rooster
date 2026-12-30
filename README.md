@@ -66,7 +66,7 @@ Settings are in `~/.local/share/rooster/config.json`. Restart with `systemctl --
 
 ## Working on it
 
-`node test/demo.mjs` starts two pretend computers with made-up chats at http://127.0.0.1:7690. In `desktop`, `npm install` and `npm start` run the desktop app. The server has no dependencies. Pushing a tag such as `v1.0.0` builds the apps and publishes a release.
+`node test/demo.mjs` starts two pretend computers with made-up chats at http://127.0.0.1:7690. In `desktop`, `npm install` and `npm start` run the desktop app. The server has no dependencies. Every push to `main` is tested, built and released, unless it only changes documentation. Versions are year.month.counter, such as `v2026.12.3`, and the counter restarts each month. While a file named `release-hold` is in the repository, nothing is published.
 
 ## Licence
 

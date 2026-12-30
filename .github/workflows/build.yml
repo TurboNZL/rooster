@@ -1,7 +1,22 @@
 name: Build
-on: { push: { branches: [main], tags: ['v*'] }, pull_request: {}, workflow_dispatch: {} }
+# TurboEngine's main-only flow: every push to main is checked, built and released, except documentation on its own.
+# Versions are year.month.counter (2026.12.3) and the counter restarts each month. While a file `release-hold` is in the repository, nothing is published.
+on: { push: { branches: [main], paths-ignore: ['**.md'] }, workflow_dispatch: {} }
+concurrency: { group: build-release, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs: { version: '${{ steps.pick.outputs.version }}', release: '${{ steps.pick.outputs.release }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: pick
+        run: |
+          prefix="$(date -u +%Y.%-m)."
+          last=$(git tag -l "v${prefix}*" | sed "s/^v${prefix}//" | sort -n | tail -1)
+          echo "version=${prefix}$(( ${last:--1} + 1 ))" | tee -a "$GITHUB_OUTPUT"
+          if [ -e release-hold ]; then echo "release=no" >> "$GITHUB_OUTPUT"; echo "::notice title=On hold, nothing is published::$(head -1 release-hold)"; else echo "release=yes" >> "$GITHUB_OUTPUT"; fi
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -9,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: for f in server/*.mjs server/www/app.js desktop/*.js test/*.mjs; do node --check $f; done; bash -n server/setup.sh
+      - run: for f in server/*.mjs server/www/*.js desktop/*.js test/*.cjs test/*.mjs; do node --check $f; done; bash -n server/setup.sh
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq tmux xvfb
       - run: cd desktop && npm ci && node node_modules/electron/install.js
       - run: |
@@ -19,6 +34,7 @@ jobs:
         if: always()
         with: { name: desktop-pictures, path: 'out/*.png' }
   desktop:
+    needs: version
     strategy: { matrix: { include: [{ os: ubuntu-latest, file: rooster-linux.AppImage }, { os: windows-latest, file: rooster-windows.exe }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -28,15 +44,15 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
         working-directory: desktop
-      - if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
+      - shell: bash
         working-directory: desktop
-        run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
+        run: npm version --no-git-tag-version --allow-same-version '${{ needs.version.outputs.version }}'
       - run: npm run dist
         working-directory: desktop
       - uses: actions/upload-artifact@v4
         with: { name: '${{ matrix.file }}', path: 'desktop/dist/${{ matrix.file }}', if-no-files-found: error }
   android:
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -50,7 +66,7 @@ jobs:
       - working-directory: android
         env: { KEYSTORE_BASE64: '${{ secrets.ANDROID_KEYSTORE }}', KEYSTORE_PASSWORD: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}' }
         run: |
-          export VERSION_CODE=$GITHUB_RUN_NUMBER VERSION_NAME=${GITHUB_REF_NAME#v}
+          export VERSION_CODE=$GITHUB_RUN_NUMBER VERSION_NAME='${{ needs.version.outputs.version }}'
           if [ -n "$KEYSTORE_BASE64" ]; then echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.jks"; export KEYSTORE="$RUNNER_TEMP/key.jks"; fi
           gradle --no-daemon -q assembleDebug assembleRelease lintDebug
           cp app/build/outputs/apk/release/app-release*.apk ../rooster-android.apk
@@ -63,12 +79,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: rooster-android.apk, path: rooster-android.apk, if-no-files-found: error }
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [check, desktop, android]
+    if: needs.version.outputs.release == 'yes' && github.ref == 'refs/heads/main'
+    needs: [version, check, desktop, android]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
         with: { pattern: 'rooster-*', merge-multiple: true, path: files }
-      - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Rooster ${GITHUB_REF_NAME#v}" --generate-notes
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - run: |
+          if out=$(gh api "repos/$GITHUB_REPOSITORY/contents/release-hold?ref=main" 2>&1); then echo "::error::release-hold was set while this was building"; exit 1; fi
+          grep -q 'HTTP 404' <<<"$out" || { echo "$out"; exit 1; }
+          gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}', TAG: 'v${{ needs.version.outputs.version }}' }
