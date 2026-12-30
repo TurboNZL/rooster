@@ -1,0 +1,652 @@
+/* ================== Material 3 Expressive ==================
+   Oversized shapes, a spring on every press (the button squares off while held), chunky controls, strong tonal colour.
+   Built on the Material 3 token set; the differences are shape, motion, size and weight. */
+[data-ui="expressive"] .bt-wf-close:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 22%, transparent); color: inherit; }
+[data-ui="expressive"] .bt-wf-btn { --wf-r: 9999px; width: 1.9rem; height: 1.9rem; }
+[data-ui="expressive"] {
+  --radius: 20px; --ctl-r: 9999px; --card-r: 28px; --win-r: 28px; --menu-r: 16px; --nav-r: 9999px;
+  --font: "Roboto Flex", Roboto, "Noto Sans", system-ui, sans-serif;
+  /* M3 Expressive motion scheme (durations from m3.material.io's web spring table: fast 350, default 500, slow 650, effects 200 ms), curves sampled from the real spring tokens (spatial: damping .6 / .8 / .8, stiffness 800 / 380 / 200; effects: damping 1, stiffness 1600) */
+  --ex-fast: linear(0, 0.0338, 0.1199, 0.2381, 0.3719, 0.5083, 0.6378, 0.7541, 0.8534, 0.9342, 0.9965, 1.0416, 1.0713, 1.0881, 1.0945, 1.0931, 1.0861, 1.0756, 1.0632, 1.0502, 1.0377, 1.0263, 1.0164, 1.0082, 1.0018, 0.9971, 0.9939, 0.992, 0.9911, 0.9911, 0.9916, 0.9925, 0.9937, 0.9949, 0.9961, 0.9972, 1); --ex-fast-ms: 350ms;
+  --ex-def: linear(0, 0.0224, 0.0793, 0.1579, 0.2484, 0.3432, 0.4372, 0.5266, 0.6089, 0.6829, 0.748, 0.804, 0.8514, 0.8908, 0.9229, 0.9485, 0.9686, 0.984, 0.9953, 1.0035, 1.009, 1.0125, 1.0144, 1.0151, 1.015, 1.0143, 1.0132, 1.0118, 1.0104, 1.009, 1.0076, 1.0063, 1.0051, 1.0041, 1.0032, 1.0025, 1); --ex-def-ms: 500ms;
+  --ex-slow: linear(0, 0.0222, 0.0788, 0.157, 0.247, 0.3415, 0.4352, 0.5244, 0.6067, 0.6807, 0.7458, 0.802, 0.8496, 0.8891, 0.9214, 0.9473, 0.9676, 0.9831, 0.9947, 1.003, 1.0087, 1.0123, 1.0143, 1.0151, 1.015, 1.0143, 1.0133, 1.012, 1.0105, 1.0091, 1.0077, 1.0064, 1.0053, 1.0042, 1.0033, 1.0025, 1); --ex-slow-ms: 650ms;
+  --ex-eff: linear(0, 0.0244, 0.0835, 0.1616, 0.2479, 0.3354, 0.4196, 0.4981, 0.5694, 0.6331, 0.6891, 0.7379, 0.78, 0.8161, 0.8467, 0.8727, 0.8945, 0.9128, 0.9281, 0.9408, 0.9514, 0.9601, 0.9674, 0.9733, 0.9782, 0.9822, 0.9855, 0.9882, 0.9904, 0.9922, 0.9937, 0.9949, 0.9959, 0.9967, 0.9973, 0.9978, 1); --ex-eff-ms: 200ms;
+  --dur: var(--ex-fast-ms); --ease: var(--ex-fast);
+  /* the shape scale (dp): extra small 4, small 8, medium 12, large 16, large+ 20, extra large 28, extra large+ 32, extra extra large 48 */
+  --ex-inner: 8px; --ex-gap: 2px;
+  --btn-bg: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--surface))); --btn-border: 0 solid transparent; --btn-fg: hsl(var(--fg)); --btn-weight: 600;
+  --btn-hover-bg: color-mix(in srgb, hsl(var(--accent)) 24%, hsl(var(--surface))); --btn-hover-border: transparent; --btn-active-transform: scale(0.97);
+  --btn-accent-bg: hsl(var(--accent)); --btn-accent-border: 0 solid transparent; --btn-accent-hover-shadow: 0 2px 8px 2px rgb(0 0 0 / 0.22);
+  --ghost-hover-bg: color-mix(in srgb, hsl(var(--fg)) 10%, transparent);
+  --in-bg: color-mix(in srgb, hsl(var(--accent)) 9%, hsl(var(--surface))); --in-border: 0 solid transparent; --in-shadow: none;
+  --in-hover-border: transparent; --in-focus-border: transparent; --in-focus-shadow: 0 0 0 2px hsl(var(--accent));
+  --in-r: 20px; --in-px: 1.25rem; --in-py: 0.9rem;
+  --chk-size: 1.3rem; --chk-r: 8px; --chk-border: 2px solid hsl(var(--muted)); --chk-bg: transparent; --chk-hover-border: hsl(var(--fg));
+  --card-bg: color-mix(in srgb, hsl(var(--accent)) 8%, hsl(var(--surface))); --card-border: 0 solid transparent; --card-shadow: none;
+  --win-bg: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--surface))); --win-border: 0 solid transparent; --win-shadow: 0 12px 32px 6px rgb(0 0 0 / 0.3);
+  --dialog-anim: bt-pop var(--ex-def-ms) var(--ex-def);
+  --tb-border: 0 solid transparent; --tb-pad: 1.75rem 1.75rem 0.75rem; --tb-size: 1.75rem; --tb-weight: 500;
+  --close-r: 9999px; --close-hover-bg: color-mix(in srgb, hsl(var(--fg)) 12%, transparent);
+  --bar-border: 0 solid transparent;
+  --menu-bg: color-mix(in srgb, hsl(var(--accent)) 9%, hsl(var(--surface))); --menu-border: 0 solid transparent;
+  --pop-shadow: 0 6px 16px 2px rgb(0 0 0 / 0.22); --menu-anim: ex-menu-in var(--ex-def-ms) var(--ex-def) both;
+  --menu-hi-bg: color-mix(in srgb, hsl(var(--accent)) 20%, transparent);
+  --side-bg: color-mix(in srgb, hsl(var(--accent)) 7%, hsl(var(--surface))); --top-bg: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--bg))); --top-shadow: none;
+  --player-bg: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--surface)));
+  --nav-hover-bg: color-mix(in srgb, hsl(var(--fg)) 8%, transparent); --nav-active-bg: color-mix(in srgb, hsl(var(--accent)) 32%, hsl(var(--surface)));
+  --row-hover: color-mix(in srgb, hsl(var(--accent)) 12%, transparent);
+  --rng-appearance: none; --rng-h: 1rem; --rng-track: color-mix(in srgb, hsl(var(--accent)) 26%, hsl(var(--surface)));
+  --rng-tw: 0.3rem; --rng-th: 2.2rem; --rng-tr: 9999px; --rng-thumb: hsl(var(--accent)); --rng-ts: none; --rng-tb: 0 solid transparent;
+}
+/* the shape morph: a pill squares off while it is held down */
+[data-ui="expressive"] .btn { transition: border-radius var(--dur) var(--ease), background var(--dur) var(--ease), transform var(--dur) var(--ease); min-height: 2.5rem; padding-inline: 1.25rem; }
+[data-ui="expressive"] .btn:active { border-radius: 14px; }
+[data-ui="expressive"] .btn.btn-accent { padding-inline: 1.5rem; }
+[data-ui="expressive"] :is(h1, h2) { font-weight: 700; letter-spacing: -0.01em; }
+[data-ui="expressive"] .bt-nav { min-height: 3rem; font-weight: 600; transition: border-radius var(--dur) var(--ease), background var(--dur) var(--ease); }
+[data-ui="expressive"] .bt-nav:active { border-radius: 16px; }
+[data-ui="expressive"] .card { transition: border-radius var(--dur) var(--ease), transform var(--dur) var(--ease); }
+[data-ui="expressive"] .bt-tile:hover { transform: scale(1.02); }
+[data-ui="expressive"] { --player-in: bt-slide-in 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; --player-out: bt-slide-out 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both; --player-ms: 220ms; --pop-out: bt-fade-out 160ms cubic-bezier(0.3, 0, 0.8, 0.15) both; --pop-ms: 160ms; --page-in: bt-expressive-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+@keyframes bt-expressive-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] { --page-in: none; --dialog-anim: none; } [data-ui="expressive"] .btn, [data-ui="expressive"] .bt-nav, [data-ui="expressive"] .card { transition: none; } }
+
+/* ---- shape morph, on the fast spatial spring: round when idle, squarer while pressed or switched on ---- */
+[data-ui="expressive"] .btn { transition: border-radius var(--ex-fast-ms) var(--ex-fast), padding var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff), transform var(--ex-fast-ms) var(--ex-fast); }
+[data-ui="expressive"] .btn:active { transform: none; }
+[data-ui="expressive"] .btn:is([aria-pressed="true"], .is-on) { border-radius: 12px; background: hsl(var(--accent)); color: hsl(var(--accent-fg)) !important; } /* a switched-on toggle is the filled primary, an off one the tonal secondary */
+/* connected button group (Play | Shuffle | more): 2 dp apart, 8 dp inner corners, fully round outer corners; the pressed button widens by about 15% */
+[data-ui="expressive"] .bt-btngroup { gap: var(--ex-gap) !important; }
+[data-ui="expressive"] .bt-btngroup > .btn { border-radius: var(--ex-inner) !important; }
+[data-ui="expressive"] .bt-btngroup > .btn:first-child { border-radius: var(--ex-outer) var(--ex-inner) var(--ex-inner) var(--ex-outer) !important; }
+[data-ui="expressive"] .bt-btngroup > .btn:last-child { border-radius: var(--ex-inner) var(--ex-outer) var(--ex-outer) var(--ex-inner) !important; }
+[data-ui="expressive"] .bt-btngroup > .btn:active { border-radius: 12px !important; }
+/* sliders: a thick track in two parts with a gap around a narrow vertical handle (the expressive slider) */
+@property --gap { syntax: "<length>"; inherits: true; initial-value: 0.55rem; }
+@property --d { syntax: "<length>"; inherits: true; initial-value: 0.5rem; }
+[data-ui="expressive"] .bt-range { --rng-h: 1rem; --d: 0.5rem; --x: clamp(var(--d), var(--p, 0%), calc(100% - var(--d))); }
+[data-ui="expressive"] .bt-range::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--rng-fill) 0 calc(var(--x) - var(--d) - 0.3rem), transparent calc(var(--x) - var(--d) - 0.3rem) calc(var(--x) + var(--d) + 0.3rem), var(--rng-track) calc(var(--x) + var(--d) + 0.3rem)); border-radius: 9999px; }
+[data-ui="expressive"] .bt-range::-moz-range-track { background: linear-gradient(to right, var(--rng-fill) 0 calc(var(--x) - var(--d) - 0.3rem), transparent calc(var(--x) - var(--d) - 0.3rem) calc(var(--x) + var(--d) + 0.3rem), var(--rng-track) calc(var(--x) + var(--d) + 0.3rem)); border-radius: 9999px; }
+/* the playback bar is the wavy progress indicator: the played part waves (and stops waving while paused), a gap, a vertical handle, a gap, the flat rest */
+
+
+
+
+
+
+/* cards, tiles and menu rows move on the default spatial spring */
+[data-ui="expressive"] .bt-tile .bt-cover { transition: border-radius var(--ex-def-ms) var(--ex-def); }
+[data-ui="expressive"] .bt-tile:hover .bt-cover { border-radius: 28px; }
+[data-ui="expressive"] .bt-tile { transition: transform var(--ex-def-ms) var(--ex-def); }
+[data-ui="expressive"] .bt-row { transition: border-radius var(--ex-def-ms) var(--ex-def), background-color var(--ex-eff-ms) var(--ex-eff); }
+[data-ui="expressive"] .bt-row:hover { border-radius: 16px; }
+[data-ui="expressive"] .bt-nav[aria-current="page"] { font-weight: 600; }
+[data-ui="expressive"] .bt-nav { font-weight: 500; transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff); }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > *, [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > * { transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff); }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > *:hover, [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > *:hover { border-radius: 12px; }
+
+
+/* ---- the music player (shapes after the look of Android's expressive music players: a tonal rounded card, round tonal transport, a play button that is a circle while paused and a squircle while playing) ---- */
+[data-ui="expressive"] .bt-player { margin: 0 0.75rem 0.5rem; border-radius: 28px; overflow: hidden; border-top: 0; }
+[data-ui="expressive"] .bt-pbar .btn-ghost:not(.bt-play) { background: color-mix(in srgb, hsl(var(--accent)) 16%, hsl(var(--surface))); border-radius: 9999px; }
+[data-ui="expressive"] .bt-pbar .btn-ghost:not(.bt-play):hover { background: color-mix(in srgb, hsl(var(--accent)) 26%, hsl(var(--surface))); }
+[data-ui="expressive"] .bt-play { border-radius: 9999px !important; min-width: 3rem; min-height: 3rem; padding: 0 !important; transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff), transform var(--ex-fast-ms) var(--ex-fast); }
+[data-ui="expressive"] .bt-play[data-playing] { border-radius: 16px !important; }
+[data-ui="expressive"] .bt-play:active { border-radius: 12px !important; transform: scale(0.96); }
+[data-ui="expressive"] .bt-ptitle { font-weight: 600; }
+/* big screen titles, as the expressive library and home headers */
+[data-ui="expressive"] h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.1; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] .bt-play { transition: none; } }
+
+/* ======================================================================================================
+   Expressive, second pass: real tonal colour, not tinted grey.
+   M3 Expressive builds a screen from FOUR saturated tonal families (primary, secondary, tertiary, and a tinted neutral) and gives
+   the key action a big, loud shape. The palette only supplies one accent, so the other two families are the accent's hue turned
+   (+55 deg, +120 deg) at the container tone Material uses (dark: L 38-40, light: L 90), and the neutrals carry the accent's hue at a
+   visible chroma instead of sitting at the palette's grey. All of it is relative colour, so every palette follows.
+   ====================================================================================================== */
+[data-ui="expressive"] {
+  --ex-pc: oklch(from hsl(var(--accent)) 0.40 0.10 h);            --ex-on-pc: oklch(from hsl(var(--accent)) 0.93 0.05 h);
+  --ex-sc: oklch(from hsl(var(--accent)) 0.38 0.035 calc(h - 25));  --ex-on-sc: oklch(from hsl(var(--accent)) 0.93 0.05 calc(h - 25));
+  --ex-tc: oklch(from hsl(var(--accent)) 0.39 0.04 calc(h + 30)); --ex-on-tc: oklch(from hsl(var(--accent)) 0.94 0.05 calc(h + 30));
+  --ex-s0: oklch(from hsl(var(--accent)) 0.18 0.008 h);
+  --ex-s1: oklch(from hsl(var(--accent)) 0.225 0.011 h);
+  --ex-s2: oklch(from hsl(var(--accent)) 0.27 0.014 h);
+  --ex-s3: oklch(from hsl(var(--accent)) 0.32 0.018 h);
+}
+[data-ui="expressive"][data-mode="light"] {
+  --ex-pc: oklch(from hsl(var(--accent)) 0.90 0.06 h);            --ex-on-pc: oklch(from hsl(var(--accent)) 0.26 0.10 h);
+  --ex-sc: oklch(from hsl(var(--accent)) 0.91 0.025 calc(h - 25));  --ex-on-sc: oklch(from hsl(var(--accent)) 0.28 0.08 calc(h - 25));
+  --ex-tc: oklch(from hsl(var(--accent)) 0.92 0.03 calc(h + 30)); --ex-on-tc: oklch(from hsl(var(--accent)) 0.28 0.08 calc(h + 30));
+  --ex-s0: oklch(from hsl(var(--accent)) 0.975 0.004 h);
+  --ex-s1: oklch(from hsl(var(--accent)) 0.95 0.007 h);
+  --ex-s2: oklch(from hsl(var(--accent)) 0.925 0.011 h);
+  --ex-s3: oklch(from hsl(var(--accent)) 0.90 0.015 h);
+}
+[data-ui="expressive"] {
+  --radius: 24px; --card-r: 32px; --win-r: 36px; --menu-r: 22px; --nav-r: 9999px; --in-r: 28px;
+  --btn-bg: var(--ex-sc); --btn-fg: var(--ex-on-sc); --btn-hover-bg: color-mix(in oklab, var(--ex-sc) 82%, var(--ex-on-sc));
+  --btn-accent-bg: hsl(var(--accent)); --btn-accent-fg: hsl(var(--accent-fg));
+  --in-bg: var(--ex-s2); --card-bg: var(--ex-s1); --win-bg: var(--ex-s1); --menu-bg: var(--ex-s2);
+  --menu-hi-bg: color-mix(in oklab, var(--ex-pc) 70%, transparent);
+  --side-bg: var(--ex-s0); --top-bg: var(--ex-s0); --player-bg: var(--ex-s2);
+  --nav-active-bg: var(--ex-pc); --nav-active-fg: var(--ex-on-pc); --nav-hover-bg: color-mix(in oklab, var(--ex-pc) 40%, transparent);
+  --row-hover: color-mix(in oklab, var(--ex-sc) 55%, transparent);
+  --rng-track: var(--ex-s3); --rng-fill: hsl(var(--accent));
+  --font: "Roboto Flex Variable", "Roboto Flex", Roboto, "Noto Sans", system-ui, sans-serif;
+  --pop-shadow: 0 10px 28px 2px rgb(0 0 0 / 0.28);
+}
+/* the page itself is tinted too, so no surface is the palette's flat grey */
+/* the page colour is only the page's own: a wallpaper (a fixed layer behind the body) must be able to show through it, and nothing else about the look changes */
+html[data-ui="expressive"]:not([data-wallpaper="on"]) body { background-color: var(--ex-s0); }
+html[data-ui="expressive"][data-wallpaper="on"] .bt-top { background-color: transparent; }
+/* display type: very wide, very heavy (Roboto Flex's width axis), the way the expressive headers ("Your Mix") are set */
+[data-ui="expressive"] :is(h1, h2, h3) { font-stretch: 125%; font-variation-settings: "wdth" 125; font-optical-sizing: auto; }
+[data-ui="expressive"] h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 0.98; font-weight: 850; letter-spacing: -0.025em; text-transform: none; }
+[data-ui="expressive"] h2 { font-size: 1.6rem; font-weight: 760; letter-spacing: -0.01em; }
+[data-ui="expressive"] .bt-ptitle, [data-ui="expressive"] .bt-nav { font-stretch: 108%; }
+/* every button is a tonal pill; the key action (accent) is bigger and in the primary colour */
+[data-ui="expressive"] .btn { min-height: 2.9rem; padding-inline: 1.4rem; font-weight: 650; }
+[data-ui="expressive"] .btn.btn-accent { min-height: 3.2rem; padding-inline: 1.9rem; }
+[data-ui="expressive"] .btn-ghost { --btn-bg: transparent; --btn-fg: inherit; background: transparent; }
+[data-ui="expressive"] .btn-ghost:hover { background: color-mix(in oklab, var(--ex-pc) 55%, transparent); }
+/* the sidebar and top bar are floating tonal slabs, the active page a primary-container pill */
+[data-ui="expressive"] .bt-nav { min-height: 3.2rem; padding-inline: 1.1rem; }
+[data-ui="expressive"] .bt-nav[aria-current="page"] { background: var(--ex-pc); color: var(--ex-on-pc); }
+/* covers: a big soft corner at rest that opens up to a squircle on hover (the shape morph) */
+[data-ui="expressive"] .bt-tile .bt-cover { border-radius: 22px; }
+[data-ui="expressive"] .bt-tile:hover .bt-cover { border-radius: 38px; }
+[data-ui="expressive"] .bt-tile .bt-cap-t { font-weight: 700; }
+/* the player: a floating tonal card; round tertiary transport either side of a wide primary squircle */
+[data-ui="expressive"] .bt-player { border-radius: 36px; margin: 0 0.9rem 0.7rem; background: var(--ex-s2); box-shadow: 0 8px 30px -6px rgb(0 0 0 / 0.5); }
+[data-ui="expressive"] .bt-pbar .btn-ghost:not(.bt-play) { background: var(--ex-sc); color: var(--ex-on-sc); width: 2.9rem; height: 2.9rem; min-height: 0; padding: 0; border-radius: 9999px; }
+[data-ui="expressive"] .bt-pbar .btn-ghost:not(.bt-play):hover { background: color-mix(in oklab, var(--ex-sc) 80%, var(--ex-on-sc)); }
+[data-ui="expressive"] .bt-play { flex: none; width: 3.6rem; height: 3.6rem; min-height: 0; background: hsl(var(--accent)); color: hsl(var(--accent-fg)); transition: width var(--ex-fast-ms) var(--ex-fast), border-radius var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff), transform var(--ex-fast-ms) var(--ex-fast); }
+[data-ui="expressive"] .bt-play[data-playing] { width: 5rem; border-radius: 24px !important; }
+[data-ui="expressive"] .bt-play svg { width: 1.6rem; height: 1.6rem; }
+/* the sidebar floats as a rounded tonal slab, inset from the edges */
+[data-ui="expressive"] .bt-side.bt-shell { margin: 0.75rem 0 0.75rem 0.75rem; border-radius: 32px; background: var(--ex-s1); border: 0; padding: 0.75rem; }
+[data-ui="expressive"] .bt-side.bt-shell .bt-nav { margin-block: 1px; }
+
+/* ---- menus: the panel springs open from its anchor edge, the rows follow one after another ---- */
+@keyframes ex-menu-in { from { opacity: 0; transform: scale(0.86, 0.5); } to { opacity: 1; transform: none; } }
+@keyframes ex-item-in { from { opacity: 0; transform: scale(.72) translateY(-6px); } to { opacity: 1; transform: none; } }
+[data-ui="expressive"] .bt-menu { transform-origin: var(--origin, 50% 0); }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > *, [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > * { animation: ex-item-in var(--ex-def-ms) var(--ex-def) backwards; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(1), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(1) { animation-delay: 20ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(2), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(2) { animation-delay: 40ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(3), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(3) { animation-delay: 60ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(4), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(4) { animation-delay: 80ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(5), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(5) { animation-delay: 100ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(6), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(6) { animation-delay: 120ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(7), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(7) { animation-delay: 140ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(8), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(8) { animation-delay: 160ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(9), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(9) { animation-delay: 180ms; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :nth-child(10), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :nth-child(10) { animation-delay: 200ms; }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] .bt-menu, [data-ui="expressive"] .bt-menu:not(.bt-popover) > * { animation: none; } }
+
+/* ---- cover art: plain large rounded corners (the cookie mask looked odd on album art) ---- */
+[data-ui="expressive"] .bt-player .bt-cover:not([data-kind="artist"]), [data-ui="expressive"] .bt-now-cover { border-radius: 20px; }
+[data-ui="expressive"] .bt-btngroup { gap: 2px !important; } /* connected button groups keep a 2 dp gap */
+
+/* a pill corner of 9999px next to a small inner corner makes CSS scale BOTH down (the radii on one edge may not exceed its length), which squared the inner corners: connected groups use a finite outer radius */
+[data-ui="expressive"] .bt-btngroup { --ex-outer: 1.25rem; }
+
+/* Full-screen player: M3 Expressive transport — a wide centre button between two tonal ones, big wide-axis title. */
+[data-ui="expressive"] .bt-now-transport { gap: 2px; }
+[data-ui="expressive"] .bt-now-transport .btn { min-height: 4rem; padding: 0 1.6rem; background: var(--ex-sc); color: var(--ex-on-sc); }
+[data-ui="expressive"] .bt-now-transport .btn:first-child { border-radius: 2rem 0.5rem 0.5rem 2rem !important; }
+[data-ui="expressive"] .bt-now-transport .btn:last-child { border-radius: 0.5rem 2rem 2rem 0.5rem !important; }
+[data-ui="expressive"] .bt-now-transport .bt-now-play { min-width: 8.5rem; background: hsl(var(--accent)); color: hsl(var(--accent-fg)); border-radius: 2rem !important; transition: border-radius var(--ex-fast-ms) var(--ex-fast), min-width var(--ex-def-ms) var(--ex-def); }
+[data-ui="expressive"] .bt-now-transport .bt-now-play[data-playing] { border-radius: 1rem !important; min-width: 10rem; }
+[data-ui="expressive"] .bt-now-transport .bt-now-play:active { border-radius: 0.75rem !important; }
+[data-ui="expressive"] .bt-now .text-2xl, [data-ui="expressive"] .bt-now h2 { font-variation-settings: "wdth" 115; }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] .bt-now-transport .bt-now-play { transition: none; } }
+
+/* Lists: segmented tonal rows (M3E "segmented list") — each row its own tile, 2px apart, big corners at the ends of a run. */
+[data-ui="expressive"] .bt-row:not(.bt-row-flat) { border-color: transparent !important; margin-block: 1px; background: var(--ex-s2); border-radius: 8px; }
+[data-ui="expressive"] .bt-row:not(.bt-row-flat):hover { background: color-mix(in oklab, var(--ex-s2) 82%, hsl(var(--accent))); border-radius: 18px; }
+[data-ui="expressive"] .bt-row:not(.bt-row-flat):first-child { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+[data-ui="expressive"] .bt-row:not(.bt-row-flat):last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+[data-ui="expressive"] .bt-row:not(.bt-row-flat)[data-selected], [data-ui="expressive"] .bt-row:not(.bt-row-flat)-current { background: var(--ex-pc); color: var(--ex-on-pc); }
+
+/* Grid cards: larger, softer cover corners (M3E album tiles). */
+[data-ui="expressive"] .bt-tile .bt-cover:not([data-kind="artist"]) { border-radius: 28px; transition: border-radius var(--ex-def-ms) var(--ex-def); }
+[data-ui="expressive"] .bt-tile:hover .bt-cover:not([data-kind="artist"]) { border-radius: 20px; }
+
+/* Other sliders (volume, EQ...): a round dot like the seek bar. The dot is a background on the input at the SAME position the fill uses (--x), and the native thumb is zero-width, so
+   the handle can never drift from the value (a real thumb travels half its own width less than the track, which is why it used to lag). */
+[data-ui="expressive"] .bt-range:not(.bt-range-v)::-webkit-slider-thumb { width: 0; height: 1.6rem; margin-top: calc((var(--rng-h) - 1.6rem) / 2); background: transparent; box-shadow: none; border: 0; }
+[data-ui="expressive"] .bt-range:not(.bt-range-v)::-moz-range-thumb { width: 0; height: 1.6rem; background: transparent; border: 0; }
+[data-ui="expressive"] .bt-range-v { --rng-h: 1rem; }
+[data-ui="expressive"] .bt-range-v::-webkit-slider-runnable-track { height: auto; width: var(--rng-h); border-radius: 9999px; background: linear-gradient(to top, var(--rng-track) 0 min(var(--p0, 0%), var(--p, 50%)), var(--rng-fill) min(var(--p0, 0%), var(--p, 50%)) max(var(--p0, 0%), var(--p, 50%)), var(--rng-track) max(var(--p0, 0%), var(--p, 50%)) 100%); }
+[data-ui="expressive"] .bt-range-v::-moz-range-track { height: auto; width: var(--rng-h); border-radius: 9999px; background: linear-gradient(to top, var(--rng-track) 0 min(var(--p0, 0%), var(--p, 50%)), var(--rng-fill) min(var(--p0, 0%), var(--p, 50%)) max(var(--p0, 0%), var(--p, 50%)), var(--rng-track) max(var(--p0, 0%), var(--p, 50%)) 100%); }
+[data-ui="expressive"] .bt-range-v::-webkit-slider-thumb { width: 1.2rem; height: 1.2rem; border-radius: 9999px; margin-top: 0; margin-left: calc((var(--rng-h) - 1.2rem) / 2); background: var(--rng-fill); box-shadow: none; }
+[data-ui="expressive"] .bt-range-v:active::-webkit-slider-thumb { width: 1.2rem; height: 1.2rem; }
+[data-ui="expressive"] .bt-range-v::-moz-range-thumb { width: 1.2rem; height: 1.2rem; border-radius: 9999px; border: 0; background: var(--rng-fill); }
+[data-ui="expressive"] { --ex-cookie: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='98.20,50.00 98.01,51.68 97.47,53.32 96.62,54.90 95.54,56.40 94.32,57.81 93.05,59.15 91.84,60.43 90.77,61.69 89.90,62.97 89.28,64.30 88.90,65.72 88.74,67.25 88.76,68.90 88.86,70.66 88.97,72.50 89.00,74.37 88.87,76.22 88.50,77.97 87.86,79.58 86.92,80.98 85.70,82.15 84.23,83.06 82.57,83.72 80.77,84.18 78.93,84.47 77.10,84.68 75.34,84.88 73.72,85.16 72.23,85.58 70.90,86.20 69.70,87.05 68.59,88.12 67.54,89.39 66.49,90.81 65.39,92.29 64.21,93.74 62.92,95.06 61.51,96.18 59.99,96.99 58.37,97.47 56.69,97.58 54.97,97.33 53.27,96.77 51.60,95.96 50.00,95.00 48.46,93.98 46.99,93.01 45.57,92.18 44.16,91.55 42.74,91.16 41.28,91.04 39.74,91.15 38.11,91.45 36.40,91.86 34.61,92.29 32.77,92.64 30.93,92.83 29.14,92.77 27.44,92.42 25.90,91.74 24.54,90.74 23.39,89.45 22.44,87.93 21.69,86.24 21.07,84.47 20.55,82.71 20.05,81.02 19.49,79.46 18.82,78.07 17.98,76.87 16.94,75.83 15.69,74.93 14.25,74.11 12.68,73.32 11.03,72.50 9.39,71.59 7.86,70.55 6.53,69.36 5.45,68.00 4.71,66.49 4.31,64.85 4.25,63.12 4.51,61.34 5.02,59.56 5.68,57.81 6.42,56.13 7.12,54.51 7.69,52.96 8.07,51.46 8.20,50.00 8.07,48.54 7.69,47.04 7.12,45.49 6.42,43.87 5.68,42.19 5.02,40.44 4.51,38.66 4.25,36.88 4.31,35.15 4.71,33.51 5.45,32.00 6.53,30.64 7.86,29.45 9.39,28.41 11.03,27.50 12.68,26.68 14.25,25.89 15.69,25.07 16.94,24.17 17.98,23.13 18.82,21.93 19.49,20.54 20.05,18.98 20.55,17.29 21.07,15.53 21.69,13.76 22.44,12.07 23.39,10.55 24.54,9.26 25.90,8.26 27.44,7.58 29.14,7.23 30.93,7.17 32.77,7.36 34.61,7.71 36.40,8.14 38.11,8.55 39.74,8.85 41.28,8.96 42.74,8.84 44.16,8.45 45.57,7.82 46.99,6.99 48.46,6.02 50.00,5.00 51.60,4.04 53.27,3.23 54.97,2.67 56.69,2.42 58.37,2.53 59.99,3.01 61.51,3.82 62.92,4.94 64.21,6.26 65.39,7.71 66.49,9.19 67.54,10.61 68.59,11.88 69.70,12.95 70.90,13.80 72.23,14.42 73.72,14.84 75.34,15.12 77.10,15.32 78.93,15.53 80.77,15.82 82.57,16.28 84.23,16.94 85.70,17.85 86.92,19.02 87.86,20.42 88.50,22.03 88.87,23.78 89.00,25.63 88.97,27.50 88.86,29.34 88.76,31.10 88.74,32.75 88.90,34.28 89.28,35.70 89.90,37.03 90.77,38.31 91.84,39.57 93.05,40.85 94.32,42.19 95.54,43.60 96.62,45.10 97.47,46.68 98.01,48.32'/%3E%3C/svg%3E"); }
+
+/* Loading: the spinner (a lucide Loader2 with .animate-spin) becomes the nine-lobed cookie, turning and breathing, as M3E's loading indicator does. */
+
+/* paused: the wave settles into a flat bar (it only waves while playing) */
+
+/* Phones: the player bar gives the title the room (smaller round buttons, tighter gaps). */
+@media (max-width: 767px) {
+  [data-ui="expressive"] .bt-pbar { gap: 0.5rem; padding-inline: 0.6rem; }
+  [data-ui="expressive"] .bt-pbar .btn-ghost:not(.bt-play) { width: 2.2rem; height: 2.2rem; }
+  [data-ui="expressive"] .bt-play { min-width: 2.7rem; min-height: 2.7rem; }
+  [data-ui="expressive"] .bt-play[data-playing] { min-width: 3.6rem; }
+  [data-ui="expressive"] .bt-pbar > div:nth-child(2) { gap: 0.25rem; }
+}
+
+/* dock: the tab bar is a rounded slab under the floating player, no hairline between them */
+[data-ui="expressive"] .bt-tabbar { border-top: 0; border-radius: 28px 28px 0 0; background: var(--ex-s1); box-shadow: 0 -6px 20px -10px rgb(0 0 0 / 0.5); }
+@media (max-width: 767px) {
+  [data-ui="expressive"] .bt-player .bt-cover { width: 2.8rem; height: 2.8rem; }
+  [data-ui="expressive"] .bt-play[data-playing] { min-width: 3.1rem; }
+  [data-ui="expressive"] .bt-pbar .btn-ghost:not(.bt-play) { width: 2rem; height: 2rem; }
+}
+
+/* M3E wave geometry from @m3e/web linearWavyPath: wavelength 40 px, quadratic segments with control points 3 px off the centre line (visible amplitude 1.5 px), 4 px round stroke, one wavelength of slide per second (docs/M3E.md). */
+/* ---- the seek wave eases flat on pause (and back to a wave on play) ----
+   The played part is three mask layers: a flat bar whose height grows 0 -> 4px, the wave tile whose height shrinks 100% -> 24%,
+   and the clip to the played part. mask-size transitions, so the wave settles into the line instead of snapping. While it settles the wave still
+   runs one last cycle, then stops (a cycle is a whole period, so the end frame matches the start). */
+/* (owner, 14 Dec) the wavy played part is cut by a circle round the handle, a negative space in the handle's shape, with no extra dot; when paused the flat bar keeps a ROUND end. Older note: the wave used to end in a ROUND cap that sits on the wave's own height (the wave is anchored to its end, so only the phase decides where the end is),
+   and the gap round the handle follows the handle's real size: --ge is the radius of the dot, or of the whole cookie on hover. */
+@property --ph { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+
+
+
+@keyframes ex-wave { to { --ph: 40; } }
+
+
+/* ---- button shapes ----
+   Radii are FINITE on purpose. A 9999px corner is clamped to half the height by the browser, so animating from 9999px to 16px spends nearly the whole
+   transition at the clamp and then snaps at the end: that is why the old morph looked like a sudden square. A real half-height radius moves from the first frame.
+   Rest: pill (1.25rem) / round icon (50%). Hover: only a state layer and a 1px lift, the shape relaxes a little. Press: squarer and a touch smaller, then the
+   spring (overshoot) brings it back out on release. */
+[data-ui="expressive"] .btn { --ex-r: 1.25rem; border-radius: var(--ex-r); transition: border-radius var(--ex-fast-ms) var(--ex-fast), transform var(--ex-fast-ms) var(--ex-fast), box-shadow var(--ex-eff-ms) var(--ex-eff), background-color var(--ex-eff-ms) var(--ex-eff), padding var(--ex-fast-ms) var(--ex-fast); }
+[data-ui="expressive"] .btn.btn-accent { --ex-r: 1.25rem; }
+[data-ui="expressive"] .btn.btn-ghost { --ex-r: 1.25rem; }
+[data-ui="expressive"] .btn.btn-ghost:is([aria-label], [title]):not(:has(span, :not(svg))) { --ex-r: 50%; }
+[data-ui="expressive"] .btn:hover { border-radius: calc(var(--ex-r) * 0.72); transform: translateY(-1px); box-shadow: 0 2px 6px rgb(0 0 0 / 0.22), inset 0 0 0 99rem hsl(var(--fg) / 0.07); }
+[data-ui="expressive"] .btn:active { border-radius: calc(var(--ex-r) * 0.36); transform: translateY(0) scale(0.95); box-shadow: inset 0 0 0 99rem hsl(var(--fg) / 0.12); }
+[data-ui="expressive"] .btn:is([aria-pressed="true"], .is-on) { border-radius: calc(var(--ex-r) * 0.55); }
+[data-ui="expressive"] .btn:is([aria-pressed="true"], .is-on):hover { border-radius: calc(var(--ex-r) * 0.7); }
+[data-ui="expressive"] .bt-nav { border-radius: 1.5rem; transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff); }
+[data-ui="expressive"] .bt-nav:hover { border-radius: 1.1rem; }
+[data-ui="expressive"] .bt-nav:active { border-radius: 0.6rem; }
+/* a button whose menu is open keeps its pressed shape until the menu closes */
+[data-ui="expressive"] .btn:is([data-open], [aria-expanded="true"]) { border-radius: calc(var(--ex-r) * 0.36); transform: translateY(0) scale(0.95); box-shadow: inset 0 0 0 99rem hsl(var(--fg) / 0.12); }
+[data-ui="expressive"] .bt-btngroup > .btn:is([data-open], [aria-expanded="true"]) { border-radius: 6px !important; transform: none; }
+[data-ui="expressive"] .bt-play { transition: border-radius var(--ex-slow-ms) var(--ex-slow), width var(--ex-slow-ms) var(--ex-slow), transform var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff); }
+[data-ui="expressive"] .bt-play:not([data-playing]) { border-radius: 1.8rem !important; }
+[data-ui="expressive"] .bt-play:not([data-playing]):hover { border-radius: 1.3rem !important; }
+[data-ui="expressive"] .bt-play[data-playing] { border-radius: 1.1rem !important; }
+[data-ui="expressive"] .bt-play[data-playing]:hover { border-radius: 1.5rem !important; }
+[data-ui="expressive"] .bt-play:active { border-radius: 0.7rem !important; transform: scale(0.94); }
+/* connected groups keep their joins; only the free corners and the inner corner breathe */
+[data-ui="expressive"] .bt-btngroup > .btn:hover { border-radius: 12px !important; }
+[data-ui="expressive"] .bt-btngroup > .btn:first-child:hover { border-radius: var(--ex-outer) 12px 12px var(--ex-outer) !important; }
+[data-ui="expressive"] .bt-btngroup > .btn:last-child:hover { border-radius: 12px var(--ex-outer) var(--ex-outer) 12px !important; }
+[data-ui="expressive"] .bt-btngroup > .btn:active, [data-ui="expressive"] .bt-btngroup > .btn:first-child:active, [data-ui="expressive"] .bt-btngroup > .btn:last-child:active { border-radius: 6px !important; transform: none; }
+
+/* Player and tab bar/dock are TWO shapes joined at the seam (phones, Bottom dock layout): same width, a 2px gap, the player's top corners round (28px) and its bottom corners tight (8px), the bar's top corners tight (8px) and its bottom corners round (28px). */
+@media (max-width: 767px) {
+  [data-ui="expressive"] .bt-player { margin: 0 8px 2px; border-radius: 28px 28px 8px 8px; }
+  [data-ui="expressive"] .bt-tabbar { margin: 0 8px 8px; border-radius: 8px 8px 28px 28px; box-shadow: none; background: var(--ex-s2); }
+}
+[data-ui="expressive"][data-layout="dock"] .bt-player { margin: 0 8px 2px; border-radius: 28px 28px 8px 8px; }
+[data-ui="expressive"][data-layout="dock"] .bt-tabbar { margin: 0 8px 8px; border-radius: 8px 8px 28px 28px; box-shadow: none; background: var(--ex-s2); }
+
+
+/* ---- Standard: more shape and motion ---- */
+/* what is new arrives with a spring pop, one after another (the first dozen only) */
+@keyframes ex-pop { from { opacity: 0; transform: scale(0.86) translateY(10px); } to { opacity: 1; transform: none; } }
+[data-ui="expressive"] .bt-tile { animation: ex-pop var(--ex-def-ms) var(--ex-def) both; }
+[data-ui="expressive"] .bt-tile:nth-child(2) { animation-delay: 40ms; } [data-ui="expressive"] .bt-tile:nth-child(3) { animation-delay: 80ms; }
+[data-ui="expressive"] .bt-tile:nth-child(4) { animation-delay: 120ms; } [data-ui="expressive"] .bt-tile:nth-child(5) { animation-delay: 160ms; }
+[data-ui="expressive"] .bt-tile:nth-child(6) { animation-delay: 200ms; } [data-ui="expressive"] .bt-tile:nth-child(n+7) { animation-delay: 240ms; }
+/* covers morph between a soft squircle and a rounder cut as you point at them, and lift a little */
+[data-ui="expressive"] .bt-tile:hover .bt-cover:not([data-kind="artist"]) { border-radius: 40% 40% 28px 28px / 28px 28px 28px 28px; }
+[data-ui="expressive"] .bt-tile:active .bt-cover:not([data-kind="artist"]) { border-radius: 14px; transform: scale(0.97); }
+/* chips and tabs: a pill that squares off when chosen, then springs back round while it is held */
+[data-ui="expressive"] .chip { border-radius: 1.1rem; transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color 200ms; }
+[data-ui="expressive"] .chip:hover { border-radius: 0.7rem; }
+[data-ui="expressive"] .chip:active { border-radius: 8px; transform: scale(0.96); }
+/* checkboxes and switches change shape as they change state */
+[data-ui="expressive"] input[type="checkbox"] { transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color 160ms; }
+[data-ui="expressive"] input[type="checkbox"]:checked { border-radius: 40%; }
+[data-ui="expressive"] input[type="checkbox"]:active { border-radius: 30%; transform: scale(0.88); }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] .bt-tile { animation: none; } }
+
+/* ======================================================================================================
+   Reference (Version > "Reference", stored as data-glass="real"): the Material 3 Expressive music player drawn from the owner's two
+   screenshots (Now Playing and Library), as closely as the hook classes allow: a floating pill mini player, tonal rounded song
+   cards, a dark pill container holding a connected three-button group, a stadium Previous / Next around a squircle Play, tab
+   chips whose chosen one is a filled pill, and a bottom slab with a pill indicator behind the active icon.
+   ====================================================================================================== */
+[data-ui="expressive"]:not([data-glass="real"]) { --ex-cont: color-mix(in oklab, var(--ex-s3) 70%, black); }
+/* the mini player is a floating pill */
+[data-ui="expressive"]:not([data-glass="real"]) .bt-player .btn { background: transparent; color: inherit; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-player .bt-play { background: hsl(var(--accent)); color: hsl(var(--accent-fg)); }
+/* song cards: each one a tonal tile with generous corners */
+[data-ui="expressive"]:not([data-glass="real"]) .bt-row:not(.bt-row-flat) { background: var(--ex-s2); border-radius: 14px !important; margin-block: 3px; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-row:not(.bt-row-flat):hover { border-radius: 18px !important; }
+/* connected groups live in a dark pill container */
+[data-ui="expressive"]:not([data-glass="real"]) .bt-btngroup { background: var(--ex-cont); padding: 4px; border-radius: 9999px; gap: 4px !important; --ex-inner: 1rem; --ex-outer: 9999px; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-btngroup > .btn { background: var(--ex-s3); color: var(--ex-on-sc); min-height: 3rem; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-btngroup > .btn:is([aria-pressed="true"], .is-on), [data-ui="expressive"]:not([data-glass="real"]) .bt-btngroup > .bt-play { background: hsl(var(--accent)); color: hsl(var(--accent-fg)) !important; }
+/* the full-screen transport: stadium buttons around a squircle play */
+[data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport { gap: 6px; align-items: center; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport .btn:not(.bt-now-play) { min-width: 5.5rem; min-height: 4.25rem; border-radius: 9999px !important; background: var(--ex-s3); }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport .bt-now-play, [data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport .bt-now-play[data-playing] { min-width: 7rem; min-height: 4.25rem; border-radius: 1.6rem !important; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport .bt-now-play:active { border-radius: 1rem !important; }
+/* tab chips: the chosen one is a filled pill */
+[data-ui="expressive"]:not([data-glass="real"]) .chip { padding: 0.45rem 1rem; background: transparent; box-shadow: inset 0 0 0 1px hsl(var(--fg) / 0.28); }
+[data-ui="expressive"]:not([data-glass="real"]) .chip:is([aria-selected="true"], [aria-pressed="true"], .is-on, [data-selected]) { background: var(--ex-sc); box-shadow: none; }
+/* the bottom slab: a pill behind the active icon */
+[data-ui="expressive"]:not([data-glass="real"]) .bt-tab[aria-current="page"], [data-ui="expressive"]:not([data-glass="real"]) .bt-nav[aria-current="page"] { background: var(--ex-sc); color: var(--ex-on-sc); border-radius: 9999px; }
+/* Other pages' headings: big and bold like the reference's "Library" and "Now Playing" */
+[data-ui="expressive"]:not([data-glass="real"]) h1 { font-weight: 800; letter-spacing: -0.01em; }
+
+/* ===================== round 2: Triplay joins, cookie thumb, thick bars, M3 selection sliders, morphing loader ===================== */
+@property --bar { syntax: "<length>"; inherits: true; initial-value: 4px; }
+@property --cr { syntax: "<length>"; inherits: true; initial-value: 0.45rem; }
+@property --L { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --lr { syntax: "<length>"; inherits: true; initial-value: 0.1px; }
+@property --hw { syntax: "<length>"; inherits: true; initial-value: 4px; }
+
+/* Triplay (Play | Shuffle | more). There are two JOINS, and each is ONE length on the group, read by both corners that touch there: they always match, and move in the same frame.
+   The owner's rules: Shuffle off = the joins are sharp, Shuffle on = they are round; what is hovered, held or open changes its joins AT ONCE on both sides; nothing changes place.
+   The app writes the state on the group: data-shuffle on|off, data-hover / data-held play|shuffle|more, data-menu, and --tp-h (the buttons' height, so a full round is a true half-circle:
+   a radius larger than that makes the browser shrink the corner across from it too, which is how touching corners came to differ). */
+@property --tp-a { syntax: "<length>"; inherits: true; initial-value: 4px; }
+@property --tp-b { syntax: "<length>"; inherits: true; initial-value: 4px; }
+@property --tp-o { syntax: "<length>"; inherits: true; initial-value: 16px; }
+[data-ui="expressive"] .bt-btngroup.bt-triplay {
+  --tp-full: calc(var(--tp-h, 2rem) / 2); --tp-sharp: 4px; --tp-soft: calc(var(--tp-full) * 0.6); --tp-press: calc(var(--tp-full) * 0.4);
+  --tp-a: var(--tp-sharp); --tp-b: var(--tp-sharp); --tp-o: var(--tp-full);
+  transition: --tp-a var(--ex-fast-ms) var(--ex-fast), --tp-b var(--ex-fast-ms) var(--ex-fast);
+}
+/* Play or the drop-down under the pointer: their own join softens */
+[data-ui="expressive"] .bt-btngroup.bt-triplay[data-hover="play"] { --tp-a: var(--tp-soft); }
+[data-ui="expressive"] .bt-btngroup.bt-triplay[data-hover="more"] { --tp-b: var(--tp-soft); }
+/* Shuffle on, or about to be: a round button between two round neighbours (data-mid: what apps from before 24 Dec write for the same thing; themes reach them first) */
+[data-ui="expressive"] .bt-btngroup.bt-triplay:is([data-shuffle="on"], [data-hover="shuffle"], [data-mid]) { --tp-a: var(--tp-full); --tp-b: var(--tp-full); }
+/* the menu is open: the drop-down squares up to Shuffle */
+[data-ui="expressive"] .bt-btngroup.bt-triplay[data-menu] { --tp-b: var(--tp-sharp); }
+/* held: the joins of that button tighten, the way every M3E button squares under a press */
+[data-ui="expressive"] .bt-btngroup.bt-triplay:is([data-held="play"], [data-held="shuffle"]) { --tp-a: var(--tp-press); }
+[data-ui="expressive"] .bt-btngroup.bt-triplay:is([data-held="more"], [data-held="shuffle"]) { --tp-b: var(--tp-press); }
+
+/* (the radius itself has no transition: the lengths above already move) */
+[data-ui="expressive"] .bt-btngroup.bt-triplay.bt-triplay > .btn.btn {
+  --l: var(--tp-a); --r: var(--tp-b);
+  border-radius: var(--l) var(--r) var(--r) var(--l) !important; transform: none !important;
+  transition: background-color var(--ex-eff-ms) var(--ex-eff), color var(--ex-eff-ms) var(--ex-eff), padding var(--ex-def-ms) var(--ex-def), margin var(--ex-def-ms) var(--ex-def);
+}
+[data-ui="expressive"] .bt-btngroup.bt-triplay.bt-triplay > .btn.btn:first-child { --l: var(--tp-o); --r: var(--tp-a); }
+[data-ui="expressive"] .bt-btngroup.bt-triplay.bt-triplay > .btn.btn:last-of-type { --l: var(--tp-b); --r: var(--tp-o); }
+/* the two icon buttons are never narrower than they are tall, so a round one is a circle and not an egg */
+[data-ui="expressive"] .bt-btngroup.bt-triplay.bt-triplay > .btn.btn:not(:first-child) { min-width: max(2.25rem, var(--tp-h, 2rem)); justify-content: center; }
+/* the drop-down stretches when it opens, into the space after it: nothing beside it moves */
+[data-ui="expressive"] .bt-btngroup.bt-triplay.bt-triplay[data-menu] > .btn.btn:last-of-type { padding-inline: 0.8125rem !important; margin-inline-end: -0.375rem; }
+[data-ui="expressive"] .bt-triplay > .btn:last-of-type svg { transition: transform var(--ex-def-ms) var(--ex-def); }
+[data-ui="expressive"] .bt-triplay[data-menu] > .btn:last-of-type svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] .bt-btngroup.bt-triplay, [data-ui="expressive"] .bt-btngroup.bt-triplay.bt-triplay > .btn.btn { transition: none; } }
+
+/* Seek: the bar thickens on hover (independent of the handle) and the handle turns into a nine-lobed cookie, back to a circle while held. */
+
+
+
+
+
+/* the Reference player is a darker tonal pill that matches the dock instead of the bright primary container */
+
+/* ===== Loading indicator: @m3e/web 2.14.1 (MIT, github.com/matraic/m3e), the real thing =====
+   The seven Material shapes (soft burst, 9-sided cookie, pentagon, pill, sunny, 4-sided cookie, oval) as the 300-point polygons the library derives from its SVG paths (see scripts/m3e/ and docs/M3E.md),
+   one morph every 650 ms on Compose's spring (damping .6, stiffness 200: overshoots ~9.5%), a quarter turn per step, and a slow outer turn. Polygons are inset 10% for the overshoot. */
+[data-ui="expressive"] svg.animate-spin { --ex-poly-soft-burst: polygon(57.7333% 16.7000%, 58.3417% 17.5417%, 59.1000% 18.2167%, 59.9917% 18.7000%, 60.9583% 18.9667%, 61.9750% 19.0083%, 62.9917% 18.8083%, 63.9583% 18.4333%, 64.9167% 18.0500%, 65.8667% 17.6667%, 66.8167% 17.2833%, 67.7667% 16.9000%, 68.7167% 16.5250%, 69.6667% 16.1417%, 70.6250% 15.7583%, 71.6750% 15.4833%, 72.7083% 15.4667%, 73.6917% 15.6833%, 74.5917% 16.1083%, 75.3667% 16.7167%, 75.9917% 17.4833%, 76.4333% 18.3833%, 76.6500% 19.4000%, 76.6333% 20.4667%, 76.5583% 21.4833%, 76.4750% 22.5083%, 76.4000% 23.5333%, 76.3250% 24.5500%, 76.2500% 25.5750%, 76.1750% 26.6000%, 76.1000% 27.6167%, 76.1000% 28.6583%, 76.3333% 29.6500%, 76.7917% 30.5417%, 77.4417% 31.3083%, 78.2583% 31.9167%, 79.2167% 32.3250%, 80.2250% 32.5750%, 81.2167% 32.8167%, 82.2167% 33.0583%, 83.2083% 33.3000%, 84.2083% 33.5417%, 85.2000% 33.7833%, 86.2000% 34.0250%, 87.2083% 34.2750%, 88.2083% 34.6833%, 89.0417% 35.2917%, 89.6833% 36.0583%, 90.1333% 36.9333%, 90.3833% 37.8917%, 90.4000% 38.8833%, 90.1833% 39.8667%, 89.7250% 40.8083%, 89.0583% 41.6417%, 88.3917% 42.4167%, 87.7250% 43.2000%, 87.0583% 43.9750%, 86.3917% 44.7500%, 85.7250% 45.5333%, 85.0583% 46.3083%, 84.3917% 47.0917%, 83.7833% 47.9417%, 83.4083% 48.8917%, 83.2667% 49.8833%, 83.3583% 50.8833%, 83.6833% 51.8500%, 84.2417% 52.7250%, 84.9083% 53.5083%, 85.5833% 54.2917%, 86.2500% 55.0667%, 86.9167% 55.8417%, 87.5833% 56.6250%, 88.2500% 57.4000%, 88.9167% 58.1833%, 89.5917% 58.9917%, 90.1083% 59.9167%, 90.3750% 60.8917%, 90.4000% 61.8833%, 90.2083% 62.8500%, 89.8000% 63.7500%, 89.1917% 64.5417%, 88.4000% 65.1833%, 87.4417% 65.6417%, 86.4167% 65.9083%, 85.4167% 66.1500%, 84.4250% 66.3917%, 83.4250% 66.6333%, 82.4333% 66.8750%, 81.4333% 67.1167%, 80.4417% 67.3583%, 79.4417% 67.6000%, 78.4500% 67.9667%, 77.6000% 68.5333%, 76.9167% 69.2667%, 76.4167% 70.1417%, 76.1333% 71.1083%, 76.0833% 72.1500%, 76.1583% 73.1667%, 76.2333% 74.1917%, 76.3083% 75.2167%, 76.3833% 76.2333%, 76.4583% 77.2583%, 76.5417% 78.2833%, 76.6167% 79.3000%, 76.6667% 80.3583%, 76.5000% 81.3917%, 76.1083% 82.3167%, 75.5167% 83.1167%, 74.7667% 83.7667%, 73.8917% 84.2333%, 72.9250% 84.4917%, 71.9000% 84.5333%, 70.8500% 84.3167%, 69.8750% 83.9333%, 68.9250% 83.5500%, 67.9750% 83.1667%, 67.0167% 82.7833%, 66.0667% 82.4000%, 65.1167% 82.0167%, 64.1667% 81.6333%, 63.2083% 81.2500%, 62.2000% 81.0083%, 61.1750% 81.0000%, 60.1917% 81.2167%, 59.2833% 81.6500%, 58.4917% 82.2833%, 57.8500% 83.1000%, 57.3083% 83.9667%, 56.7583% 84.8417%, 56.2167% 85.7083%, 55.6667% 86.5750%, 55.1250% 87.4417%, 54.5750% 88.3083%, 54.0333% 89.1750%, 53.4417% 90.0583%, 52.6833% 90.7833%, 51.8083% 91.2917%, 50.8583% 91.5917%, 49.8667% 91.6667%, 48.8833% 91.5250%, 47.9500% 91.1750%, 47.1000% 90.6000%, 46.3917% 89.8083%, 45.8250% 88.9333%, 45.2833% 88.0583%, 44.7333% 87.1917%, 44.1917% 86.3250%, 43.6417% 85.4583%, 43.1000% 84.5917%, 42.5500% 83.7250%, 42.0000% 82.8500%, 41.3083% 82.0833%, 40.4833% 81.5000%, 39.5500% 81.1333%, 38.5500% 80.9750%, 37.5250% 81.0500%, 36.5250% 81.3667%, 35.5750% 81.7417%, 34.6250% 82.1250%, 33.6750% 82.5083%, 32.7250% 82.8917%, 31.7750% 83.2750%, 30.8250% 83.6583%, 29.8750% 84.0417%, 28.8667% 84.4000%, 27.8250% 84.5500%, 26.8083% 84.4417%, 25.8667% 84.1167%, 25.0167% 83.6000%, 24.3083% 82.9083%, 23.7750% 82.0667%, 23.4417% 81.1083%, 23.3500% 80.0500%, 23.4250% 79.0167%, 23.5000% 77.9917%, 23.5750% 76.9667%, 23.6500% 75.9500%, 23.7250% 74.9250%, 23.8000% 73.9000%, 23.8750% 72.8833%, 23.9417% 71.8500%, 23.8250% 70.8250%, 23.4750% 69.8750%, 22.9250% 69.0417%, 22.1833% 68.3500%, 21.2917% 67.8417%, 20.2917% 67.5333%, 19.2917% 67.2917%, 18.3000% 67.0500%, 17.3000% 66.8083%, 16.3083% 66.5667%, 15.3083% 66.3250%, 14.3167% 66.0833%, 13.3167% 65.8417%, 12.2833% 65.5333%, 11.3667% 65.0167%, 10.6333% 64.3333%, 10.0750% 63.5000%, 9.7333% 62.5833%, 9.6000% 61.6000%, 9.6917% 60.6083%, 10.0333% 59.6417%, 10.6250% 58.7417%, 11.2917% 57.9583%, 11.9583% 57.1833%, 12.6250% 56.4000%, 13.2917% 55.6250%, 13.9583% 54.8417%, 14.6250% 54.0667%, 15.2917% 53.2917%, 15.9583% 52.4917%, 16.4500% 51.5833%, 16.7083% 50.6000%, 16.7333% 49.6000%, 16.5250% 48.6167%, 16.0833% 47.6917%, 15.4333% 46.8667%, 14.7667% 46.0917%, 14.1000% 45.3083%, 13.4333% 44.5333%, 12.7667% 43.7500%, 12.1000% 42.9750%, 11.4333% 42.2000%, 10.7667% 41.4167%, 10.1333% 40.5500%, 9.7417% 39.5917%, 9.6000% 38.6000%, 9.6833% 37.6167%, 9.9833% 36.6750%, 10.4917% 35.8250%, 11.1917% 35.1000%, 12.0750% 34.5500%, 13.1000% 34.2000%, 14.1000% 33.9583%, 15.0917% 33.7167%, 16.0917% 33.4750%, 17.0833% 33.2333%, 18.0833% 32.9917%, 19.0833% 32.7500%, 20.0750% 32.5083%, 21.0833% 32.2333%, 22.0083% 31.7667%, 22.7750% 31.1083%, 23.3750% 30.3000%, 23.7667% 29.3750%, 23.9417% 28.3667%, 23.8917% 27.3333%, 23.8167% 26.3083%, 23.7417% 25.2833%, 23.6667% 24.2583%, 23.5917% 23.2417%, 23.5167% 22.2167%, 23.4417% 21.1917%, 23.3667% 20.1750%, 23.4000% 19.1000%, 23.6833% 18.1167%, 24.1833% 17.2500%, 24.8500% 16.5250%, 25.6750% 15.9667%, 26.6000% 15.6000%, 27.6000% 15.4417%, 28.6417% 15.5333%, 29.6667% 15.8667%, 30.6167% 16.2500%, 31.5667% 16.6333%, 32.5167% 17.0167%, 33.4667% 17.3917%, 34.4250% 17.7750%, 35.3750% 18.1583%, 36.3250% 18.5417%, 37.3083% 18.8917%, 38.3250% 19.0167%, 39.3333% 18.9083%, 40.2833% 18.5833%, 41.1417% 18.0500%, 41.8667% 17.3167%, 42.4333% 16.4500%, 42.9833% 15.5833%, 43.5250% 14.7167%, 44.0750% 13.8500%, 44.6167% 12.9833%, 45.1667% 12.1167%, 45.7083% 11.2500%, 46.2583% 10.3750%, 46.2583% 10.3750%, 46.9333% 9.5417%, 47.7583% 8.9250%, 48.6750% 8.5167%, 49.6500% 8.3333%, 50.6417% 8.3667%, 51.6083% 8.6083%, 52.5083% 9.0750%, 53.2917% 9.7583%, 53.9167% 10.6250%, 54.4583% 11.4917%, 55.0083% 12.3583%, 55.5500% 13.2250%, 56.1000% 14.0917%, 56.6417% 14.9667%, 57.1917% 15.8333%) padding-box; --ex-poly-9-sided-cookie: polygon(59.4917% 12.6500%, 60.2083% 13.1750%, 60.9583% 13.6417%, 61.7333% 14.0667%, 62.5333% 14.4417%, 63.3583% 14.7583%, 64.2000% 15.0167%, 65.0583% 15.2250%, 65.9250% 15.3750%, 66.8083% 15.4750%, 67.6500% 15.5083%, 68.6917% 15.5250%, 69.4833% 15.5667%, 70.3833% 15.6667%, 71.2667% 15.8333%, 72.1333% 16.0500%, 72.9750% 16.3250%, 73.7917% 16.6500%, 74.5833% 17.0333%, 75.3500% 17.4583%, 76.0833% 17.9333%, 76.7833% 18.4500%, 77.4417% 19.0083%, 78.0750% 19.6167%, 78.6583% 20.2583%, 79.2083% 20.9417%, 79.7083% 21.6583%, 80.1667% 22.4083%, 80.5750% 23.2000%, 80.9333% 24.0083%, 81.2417% 24.8583%, 81.4917% 25.7250%, 81.6583% 26.4833%, 81.8500% 27.5083%, 82.0500% 28.3417%, 82.3000% 29.1833%, 82.6167% 30.0167%, 82.9750% 30.8167%, 83.3917% 31.5917%, 83.8583% 32.3417%, 84.3667% 33.0583%, 84.9250% 33.7417%, 85.5333% 34.3917%, 86.1667% 34.9833%, 86.9500% 35.6583%, 87.5167% 36.1750%, 88.1500% 36.8250%, 88.7333% 37.5167%, 89.2667% 38.2333%, 89.7500% 38.9750%, 90.1750% 39.7417%, 90.5500% 40.5417%, 90.8750% 41.3500%, 91.1417% 42.1833%, 91.3583% 43.0250%, 91.5167% 43.8833%, 91.6167% 44.7500%, 91.6667% 45.6167%, 91.6583% 46.4917%, 91.5917% 47.3667%, 91.4667% 48.2333%, 91.2833% 49.1000%, 91.0500% 49.9583%, 90.7500% 50.8083%, 90.3917% 51.6417%, 90.0333% 52.3417%, 89.5250% 53.2583%, 89.1333% 54.0000%, 88.7750% 54.8083%, 88.4667% 55.6417%, 88.2167% 56.4833%, 88.0250% 57.3417%, 87.8833% 58.2167%, 87.8000% 59.0917%, 87.7833% 59.9750%, 87.8167% 60.8583%, 87.9083% 61.7417%, 88.0667% 62.7250%, 88.1833% 63.4917%, 88.2583% 64.4000%, 88.2750% 65.3000%, 88.2333% 66.1917%, 88.1333% 67.0750%, 87.9750% 67.9417%, 87.7667% 68.7917%, 87.5000% 69.6250%, 87.1750% 70.4417%, 86.8083% 71.2250%, 86.3833% 71.9917%, 85.9167% 72.7250%, 85.4000% 73.4250%, 84.8417% 74.1000%, 84.2417% 74.7333%, 83.5917% 75.3250%, 82.9000% 75.8833%, 82.1750% 76.4000%, 81.4083% 76.8583%, 80.6083% 77.2833%, 79.8417% 77.6167%, 78.9500% 77.9583%, 78.1250% 78.2833%, 77.3167% 78.6667%, 76.5417% 79.0917%, 75.8000% 79.5750%, 75.0917% 80.0917%, 74.4167% 80.6667%, 73.7833% 81.2750%, 73.1917% 81.9250%, 72.6417% 82.6167%, 72.1333% 83.3500%, 71.6417% 84.1500%, 71.1917% 84.8917%, 70.7000% 85.6083%, 70.1417% 86.3250%, 69.5417% 86.9833%, 68.9083% 87.6083%, 68.2417% 88.1833%, 67.5333% 88.7083%, 66.8000% 89.1833%, 66.0417% 89.6083%, 65.2500% 89.9917%, 64.4500% 90.3167%, 63.6167% 90.5917%, 62.7750% 90.8083%, 61.9167% 90.9750%, 61.0500% 91.0833%, 60.1750% 91.1417%, 59.2917% 91.1417%, 58.4000% 91.0750%, 57.5167% 90.9583%, 56.6333% 90.7750%, 55.7667% 90.5417%, 54.9917% 90.2833%, 54.0750% 89.9667%, 53.2167% 89.7250%, 52.3500% 89.5500%, 51.4750% 89.4250%, 50.6000% 89.3583%, 49.7167% 89.3417%, 48.8417% 89.3917%, 47.9583% 89.4917%, 47.0917% 89.6583%, 46.2333% 89.8750%, 45.4250% 90.1333%, 44.4583% 90.4667%, 43.6833% 90.7000%, 42.8000% 90.9000%, 41.9167% 91.0417%, 41.0333% 91.1250%, 40.1500% 91.1500%, 39.2667% 91.1167%, 38.3917% 91.0250%, 37.5333% 90.8750%, 36.6833% 90.6750%, 35.8500% 90.4167%, 35.0333% 90.1083%, 34.2417% 89.7500%, 33.4750% 89.3417%, 32.7250% 88.8833%, 32.0167% 88.3750%, 31.3333% 87.8167%, 30.6833% 87.2167%, 30.0667% 86.5667%, 29.5000% 85.8667%, 28.9667% 85.1333%, 28.5583% 84.4833%, 28.0333% 83.6083%, 27.5500% 82.8750%, 27.0167% 82.1667%, 26.4333% 81.5000%, 25.8167% 80.8750%, 25.1583% 80.2917%, 24.4583% 79.7500%, 23.7250% 79.2583%, 22.9667% 78.8167%, 22.1667% 78.4167%, 21.3917% 78.0833%, 20.4083% 77.7167%, 19.6917% 77.4167%, 18.8750% 77.0167%, 18.1000% 76.5667%, 17.3583% 76.0750%, 16.6500% 75.5333%, 15.9917% 74.9500%, 15.3750% 74.3333%, 14.7917% 73.6750%, 14.2667% 72.9833%, 13.7750% 72.2583%, 13.3417% 71.5083%, 12.9500% 70.7250%, 12.6167% 69.9250%, 12.3333% 69.1000%, 12.1000% 68.2500%, 11.9167% 67.3917%, 11.8000% 66.5167%, 11.7333% 65.6250%, 11.7333% 64.7250%, 11.7917% 63.8250%, 11.8833% 63.0500%, 12.0583% 62.0083%, 12.1583% 61.1750%, 12.2167% 60.2917%, 12.2167% 59.4083%, 12.1583% 58.5250%, 12.0333% 57.6500%, 11.8667% 56.7917%, 11.6333% 55.9417%, 11.3500% 55.1000%, 11.0083% 54.2833%, 10.6083% 53.4917%, 10.1167% 52.6167%, 9.7583% 51.9333%, 9.3750% 51.1083%, 9.0583% 50.2667%, 8.7917% 49.4083%, 8.5917% 48.5417%, 8.4500% 47.6750%, 8.3667% 46.8000%, 8.3333% 45.9250%, 8.3583% 45.0583%, 8.4417% 44.1917%, 8.5833% 43.3333%, 8.7750% 42.4833%, 9.0250% 41.6500%, 9.3250% 40.8250%, 9.6833% 40.0250%, 10.0917% 39.2500%, 10.5583% 38.4917%, 11.0667% 37.7667%, 11.6333% 37.0667%, 12.2500% 36.4083%, 12.8417% 35.8500%, 13.6083% 35.1833%, 14.2417% 34.6167%, 14.8667% 33.9833%, 15.4417% 33.3083%, 15.9667% 32.6000%, 16.4500% 31.8667%, 16.8833% 31.1000%, 17.2667% 30.3083%, 17.5917% 29.4833%, 17.8750% 28.6417%, 18.0917% 27.7833%, 18.2833% 26.8333%, 18.4417% 26.0333%, 18.6667% 25.1667%, 18.9583% 24.3083%, 19.2917% 23.4833%, 19.6833% 22.6917%, 20.1250% 21.9250%, 20.6083% 21.1917%, 21.1417% 20.5000%, 21.7167% 19.8417%, 22.3333% 19.2250%, 22.9833% 18.6417%, 23.6667% 18.1083%, 24.3917% 17.6167%, 25.1417% 17.1750%, 25.9250% 16.7833%, 26.7333% 16.4333%, 27.5667% 16.1417%, 28.4250% 15.9083%, 29.3000% 15.7250%, 30.2000% 15.6000%, 31.0583% 15.5333%, 31.9417% 15.5167%, 32.8750% 15.4917%, 33.7583% 15.4167%, 34.6333% 15.2833%, 35.5000% 15.1000%, 36.3500% 14.8583%, 37.1750% 14.5583%, 37.9833% 14.2083%, 38.7667% 13.8000%, 39.5250% 13.3500%, 40.2583% 12.8417%, 40.9583% 12.2917%, 40.9583% 12.2917%, 41.7000% 11.6917%, 42.3750% 11.2000%, 43.1333% 10.7167%, 43.9250% 10.2917%, 44.7333% 9.9167%, 45.5583% 9.6000%, 46.4000% 9.3417%, 47.2500% 9.1333%, 48.1083% 8.9833%, 48.9750% 8.8917%, 49.8417% 8.8500%, 50.7167% 8.8750%, 51.5833% 8.9417%, 52.4500% 9.0750%, 53.3000% 9.2583%, 54.1500% 9.5000%, 54.9750% 9.8000%, 55.7917% 10.1500%, 56.5833% 10.5583%, 57.3583% 11.0250%, 58.1083% 11.5417%, 58.7167% 12.0250%) padding-box; --ex-poly-pentagon: polygon(59.3167% 12.6083%, 60.0167% 13.1167%, 60.7167% 13.6250%, 61.4167% 14.1333%, 62.1167% 14.6500%, 62.8167% 15.1583%, 63.5167% 15.6667%, 64.2250% 16.1750%, 64.9250% 16.6833%, 65.6250% 17.1917%, 66.3250% 17.7000%, 67.0250% 18.2083%, 67.7250% 18.7250%, 68.4250% 19.2333%, 69.1333% 19.7417%, 69.8333% 20.2500%, 70.5333% 20.7583%, 71.2333% 21.2667%, 71.9333% 21.7750%, 72.6333% 22.2833%, 73.3333% 22.8000%, 74.0417% 23.3083%, 74.7417% 23.8167%, 75.4417% 24.3250%, 76.1417% 24.8333%, 76.8417% 25.3417%, 77.5417% 25.8500%, 78.2417% 26.3667%, 78.9500% 26.8750%, 79.6500% 27.3833%, 80.3500% 27.8917%, 81.0500% 28.4000%, 81.7500% 28.9083%, 82.4500% 29.4167%, 83.1500% 29.9250%, 83.8500% 30.4417%, 84.5583% 30.9500%, 85.2583% 31.4583%, 85.9583% 32.0083%, 86.6250% 32.6000%, 87.2500% 33.2083%, 87.8333% 33.8583%, 88.3750% 34.5333%, 88.8833% 35.2250%, 89.3500% 35.9500%, 89.7750% 36.6917%, 90.1583% 37.4583%, 90.5000% 38.2417%, 90.8000% 39.0417%, 91.0583% 39.8583%, 91.2667% 40.6833%, 91.4333% 41.5250%, 91.5583% 42.3667%, 91.6333% 43.2250%, 91.6667% 44.0833%, 91.6500% 44.9500%, 91.5833% 45.8167%, 91.4750% 46.6833%, 91.3167% 47.5417%, 91.1000% 48.4083%, 90.8417% 49.2583%, 90.5750% 50.0750%, 90.3083% 50.9000%, 90.0417% 51.7250%, 89.7750% 52.5500%, 89.5083% 53.3750%, 89.2417% 54.2000%, 88.9667% 55.0250%, 88.7000% 55.8500%, 88.4333% 56.6750%, 88.1667% 57.5000%, 87.9000% 58.3250%, 87.6333% 59.1417%, 87.3667% 59.9667%, 87.0917% 60.7917%, 86.8250% 61.6167%, 86.5583% 62.4417%, 86.2917% 63.2667%, 86.0250% 64.0917%, 85.7583% 64.9167%, 85.4917% 65.7417%, 85.2167% 66.5667%, 84.9500% 67.3917%, 84.6833% 68.2083%, 84.4167% 69.0333%, 84.1500% 69.8583%, 83.8833% 70.6833%, 83.6167% 71.5083%, 83.3500% 72.3333%, 83.0750% 73.1583%, 82.8083% 73.9833%, 82.5417% 74.8083%, 82.2750% 75.6333%, 82.0083% 76.4583%, 81.7417% 77.2750%, 81.4750% 78.1000%, 81.2000% 78.9250%, 80.9250% 79.7583%, 80.6083% 80.5917%, 80.2500% 81.4000%, 79.8500% 82.1750%, 79.4083% 82.9250%, 78.9333% 83.6500%, 78.4167% 84.3417%, 77.8667% 85.0000%, 77.2833% 85.6250%, 76.6750% 86.2250%, 76.0250% 86.7833%, 75.3500% 87.3083%, 74.6500% 87.7917%, 73.9250% 88.2417%, 73.1750% 88.6583%, 72.4000% 89.0250%, 71.6083% 89.3500%, 70.8000% 89.6417%, 69.9667% 89.8833%, 69.1167% 90.0833%, 68.2583% 90.2333%, 67.3833% 90.3333%, 66.5000% 90.3917%, 65.6167% 90.4000%, 64.7500% 90.4000%, 63.8833% 90.4000%, 63.0167% 90.4000%, 62.1500% 90.4000%, 61.2833% 90.4000%, 60.4167% 90.4000%, 59.5500% 90.4000%, 58.6833% 90.4000%, 57.8167% 90.4000%, 56.9500% 90.4000%, 56.0833% 90.4000%, 55.2167% 90.4000%, 54.3500% 90.4000%, 53.4833% 90.4000%, 52.6167% 90.4000%, 51.7500% 90.4000%, 50.8833% 90.4000%, 50.0167% 90.4000%, 49.1500% 90.4000%, 48.2833% 90.4000%, 47.4167% 90.4000%, 46.5500% 90.4000%, 45.6833% 90.4000%, 44.8167% 90.4000%, 43.9500% 90.4000%, 43.0833% 90.4000%, 42.2167% 90.4000%, 41.3500% 90.4000%, 40.4833% 90.4000%, 39.6167% 90.4000%, 38.7500% 90.4000%, 37.8833% 90.4000%, 37.0167% 90.4000%, 36.1500% 90.4000%, 35.2833% 90.4000%, 34.4167% 90.4000%, 33.5333% 90.3917%, 32.6500% 90.3417%, 31.7750% 90.2333%, 30.9083% 90.0833%, 30.0667% 89.8917%, 29.2333% 89.6500%, 28.4250% 89.3667%, 27.6250% 89.0417%, 26.8500% 88.6667%, 26.1000% 88.2583%, 25.3750% 87.8083%, 24.6750% 87.3250%, 24.0000% 86.8000%, 23.3500% 86.2417%, 22.7333% 85.6500%, 22.1500% 85.0250%, 21.6000% 84.3667%, 21.0833% 83.6750%, 20.6083% 82.9500%, 20.1667% 82.2000%, 19.7583% 81.4250%, 19.4000% 80.6250%, 19.0833% 79.7917%, 18.8083% 78.9583%, 18.5417% 78.1333%, 18.2750% 77.3083%, 18.0000% 76.4833%, 17.7333% 75.6583%, 17.4667% 74.8333%, 17.2000% 74.0167%, 16.9333% 73.1917%, 16.6667% 72.3667%, 16.4000% 71.5417%, 16.1250% 70.7167%, 15.8583% 69.8917%, 15.5917% 69.0667%, 15.3250% 68.2417%, 15.0583% 67.4167%, 14.7917% 66.5917%, 14.5250% 65.7667%, 14.2500% 64.9500%, 13.9833% 64.1250%, 13.7167% 63.3000%, 13.4500% 62.4750%, 13.1833% 61.6500%, 12.9167% 60.8250%, 12.6500% 60.0000%, 12.3833% 59.1750%, 12.1083% 58.3500%, 11.8417% 57.5250%, 11.5750% 56.7000%, 11.3083% 55.8833%, 11.0417% 55.0583%, 10.7750% 54.2333%, 10.5083% 53.4083%, 10.2333% 52.5833%, 9.9667% 51.7583%, 9.7000% 50.9333%, 9.4333% 50.1083%, 9.1667% 49.2833%, 8.9083% 48.4333%, 8.6917% 47.5750%, 8.5333% 46.7167%, 8.4167% 45.8500%, 8.3500% 44.9833%, 8.3333% 44.1167%, 8.3583% 43.2583%, 8.4333% 42.4000%, 8.5583% 41.5500%, 8.7250% 40.7167%, 8.9333% 39.8833%, 9.1917% 39.0750%, 9.4833% 38.2750%, 9.8250% 37.4917%, 10.2083% 36.7250%, 10.6333% 35.9750%, 11.1000% 35.2583%, 11.6000% 34.5583%, 12.1500% 33.8833%, 12.7333% 33.2333%, 13.3583% 32.6167%, 14.0167% 32.0333%, 14.7167% 31.4833%, 15.4167% 30.9667%, 16.1167% 30.4583%, 16.8250% 29.9500%, 17.5250% 29.4417%, 18.2250% 28.9250%, 18.9250% 28.4167%, 19.6250% 27.9083%, 20.3250% 27.4000%, 21.0250% 26.8917%, 21.7333% 26.3833%, 22.4333% 25.8750%, 23.1333% 25.3667%, 23.8333% 24.8500%, 24.5333% 24.3417%, 25.2333% 23.8333%, 25.9333% 23.3250%, 26.6333% 22.8167%, 27.3417% 22.3083%, 28.0417% 21.8000%, 28.7417% 21.2917%, 29.4417% 20.7750%, 30.1417% 20.2667%, 30.8417% 19.7583%, 31.5417% 19.2500%, 32.2500% 18.7417%, 32.9500% 18.2333%, 33.6500% 17.7250%, 34.3500% 17.2083%, 35.0500% 16.7000%, 35.7500% 16.1917%, 36.4500% 15.6833%, 37.1583% 15.1750%, 37.8583% 14.6667%, 38.5583% 14.1583%, 39.2583% 13.6500%, 39.9583% 13.1333%, 40.6583% 12.6250%, 40.6583% 12.6250%, 41.4000% 12.1250%, 42.1500% 11.6667%, 42.9250% 11.2500%, 43.7167% 10.8833%, 44.5250% 10.5667%, 45.3417% 10.2917%, 46.1750% 10.0583%, 47.0083% 9.8750%, 47.8583% 9.7417%, 48.7083% 9.6417%, 49.5583% 9.6000%, 50.4083% 9.6000%, 51.2667% 9.6417%, 52.1167% 9.7333%, 52.9583% 9.8667%, 53.8000% 10.0500%, 54.6250% 10.2833%, 55.4417% 10.5500%, 56.2500% 10.8750%, 57.0417% 11.2417%, 57.8167% 11.6500%, 58.5750% 12.1083%) padding-box; --ex-poly-pill: polygon(62.0750% 8.8750%, 62.9083% 9.0333%, 63.7333% 9.2083%, 64.5667% 9.4000%, 65.3833% 9.6167%, 66.2000% 9.8583%, 67.0167% 10.1083%, 67.8250% 10.3833%, 68.6250% 10.6750%, 69.4167% 10.9917%, 70.2083% 11.3250%, 70.9917% 11.6833%, 71.7667% 12.0583%, 72.5417% 12.4500%, 73.3000% 12.8583%, 74.0583% 13.2917%, 74.8000% 13.7500%, 75.5333% 14.2167%, 76.2667% 14.7167%, 76.9833% 15.2250%, 77.6917% 15.7583%, 78.3833% 16.3083%, 79.0750% 16.8833%, 79.7500% 17.4667%, 80.4083% 18.0833%, 81.0667% 18.7083%, 81.7000% 19.3583%, 82.3167% 20.0167%, 82.9167% 20.6917%, 83.4917% 21.3750%, 84.0500% 22.0667%, 84.5917% 22.7750%, 85.1083% 23.4833%, 85.6083% 24.2083%, 86.0917% 24.9417%, 86.5500% 25.6833%, 86.9917% 26.4333%, 87.4083% 27.1917%, 87.8083% 27.9583%, 88.1917% 28.7333%, 88.5500% 29.5167%, 88.8917% 30.3000%, 89.2167% 31.1000%, 89.5167% 31.9000%, 89.8000% 32.7000%, 90.0583% 33.5167%, 90.3000% 34.3333%, 90.5250% 35.1500%, 90.7250% 35.9750%, 90.9083% 36.8000%, 91.0750% 37.6333%, 91.2167% 38.4667%, 91.3417% 39.3000%, 91.4417% 40.1417%, 91.5250% 40.9833%, 91.5917% 41.8250%, 91.6333% 42.6667%, 91.6583% 43.5083%, 91.6667% 44.3583%, 91.6500% 45.2000%, 91.6167% 46.0417%, 91.5667% 46.8833%, 91.4917% 47.7250%, 91.4000% 48.5667%, 91.2833% 49.4083%, 91.1500% 50.2417%, 91.0000% 51.0750%, 90.8250% 51.9000%, 90.6333% 52.7250%, 90.4167% 53.5500%, 90.1833% 54.3667%, 89.9333% 55.1833%, 89.6667% 55.9917%, 89.3750% 56.7917%, 89.0583% 57.5917%, 88.7333% 58.3833%, 88.3833% 59.1667%, 88.0083% 59.9417%, 87.6167% 60.7167%, 87.2083% 61.4750%, 86.7833% 62.2333%, 86.3333% 62.9750%, 85.8583% 63.7167%, 85.3750% 64.4417%, 84.8667% 65.1667%, 84.3333% 65.8750%, 83.7917% 66.5750%, 83.2167% 67.2583%, 82.6333% 67.9417%, 82.0250% 68.6083%, 81.4000% 69.2583%, 80.7750% 69.8833%, 80.1667% 70.4917%, 79.5583% 71.1000%, 78.9500% 71.7167%, 78.3333% 72.3250%, 77.7250% 72.9333%, 77.1167% 73.5417%, 76.5083% 74.1583%, 75.8917% 74.7667%, 75.2833% 75.3750%, 74.6750% 75.9833%, 74.0667% 76.6000%, 73.4500% 77.2083%, 72.8417% 77.8167%, 72.2333% 78.4250%, 71.6250% 79.0417%, 71.0083% 79.6500%, 70.4000% 80.2583%, 69.7917% 80.8667%, 69.1583% 81.4917%, 68.5083% 82.1167%, 67.8333% 82.7250%, 67.1583% 83.3083%, 66.4667% 83.8750%, 65.7667% 84.4167%, 65.0583% 84.9417%, 64.3333% 85.4500%, 63.6083% 85.9333%, 62.8667% 86.4000%, 62.1167% 86.8500%, 61.3667% 87.2750%, 60.6000% 87.6833%, 59.8250% 88.0667%, 59.0500% 88.4333%, 58.2583% 88.7833%, 57.4667% 89.1083%, 56.6750% 89.4167%, 55.8667% 89.7083%, 55.0583% 89.9750%, 54.2417% 90.2250%, 53.4250% 90.4500%, 52.6000% 90.6583%, 51.7750% 90.8500%, 50.9500% 91.0167%, 50.1167% 91.1667%, 49.2750% 91.3000%, 48.4417% 91.4083%, 47.6000% 91.5000%, 46.7583% 91.5750%, 45.9167% 91.6250%, 45.0750% 91.6583%, 44.2250% 91.6667%, 43.3833% 91.6583%, 42.5417% 91.6333%, 41.7000% 91.5833%, 40.8583% 91.5167%, 40.0167% 91.4250%, 39.1750% 91.3250%, 38.3417% 91.1917%, 37.5083% 91.0500%, 36.6750% 90.8833%, 35.8500% 90.6917%, 35.0250% 90.4917%, 34.2083% 90.2667%, 33.3917% 90.0167%, 32.5833% 89.7500%, 31.7750% 89.4667%, 30.9750% 89.1667%, 30.1833% 88.8417%, 29.4000% 88.5000%, 28.6167% 88.1333%, 27.8417% 87.7500%, 27.0750% 87.3417%, 26.3250% 86.9250%, 25.5750% 86.4833%, 24.8333% 86.0167%, 24.1000% 85.5333%, 23.3750% 85.0333%, 22.6667% 84.5083%, 21.9583% 83.9667%, 21.2667% 83.4083%, 20.5917% 82.8250%, 19.9167% 82.2250%, 19.2583% 81.6000%, 18.6167% 80.9667%, 17.9917% 80.3083%, 17.3833% 79.6417%, 16.7917% 78.9667%, 16.2250% 78.2750%, 15.6750% 77.5833%, 15.1500% 76.8750%, 14.6333% 76.1500%, 14.1500% 75.4250%, 13.6750% 74.6833%, 13.2250% 73.9417%, 12.8000% 73.1833%, 12.3917% 72.4250%, 12.0000% 71.6500%, 11.6250% 70.8750%, 11.2750% 70.0917%, 10.9417% 69.3000%, 10.6333% 68.5000%, 10.3417% 67.7000%, 10.0667% 66.8917%, 9.8167% 66.0750%, 9.5833% 65.2583%, 9.3750% 64.4333%, 9.1833% 63.6083%, 9.0083% 62.7833%, 8.8500% 61.9500%, 8.7167% 61.1167%, 8.6083% 60.2750%, 8.5083% 59.4333%, 8.4417% 58.5917%, 8.3833% 57.7500%, 8.3500% 56.9083%, 8.3333% 56.0667%, 8.3417% 55.2167%, 8.3667% 54.3750%, 8.4083% 53.5333%, 8.4667% 52.6917%, 8.5583% 51.8500%, 8.6583% 51.0167%, 8.7833% 50.1750%, 8.9250% 49.3417%, 9.0833% 48.5083%, 9.2667% 47.6833%, 9.4750% 46.8583%, 9.6917% 46.0417%, 9.9333% 45.2250%, 10.2000% 44.4083%, 10.4750% 43.6083%, 10.7833% 42.8083%, 11.1000% 42.0083%, 11.4417% 41.2250%, 11.8000% 40.4417%, 12.1833% 39.6667%, 12.5833% 38.9000%, 13.0000% 38.1417%, 13.4417% 37.3917%, 13.9000% 36.6500%, 14.3833% 35.9167%, 14.8750% 35.1917%, 15.4000% 34.4750%, 15.9333% 33.7750%, 16.4917% 33.0833%, 17.0750% 32.4000%, 17.6667% 31.7250%, 18.2833% 31.0667%, 18.9167% 30.4250%, 19.5250% 29.8083%, 20.1417% 29.2000%, 20.7500% 28.5917%, 21.3583% 27.9833%, 21.9667% 27.3667%, 22.5833% 26.7583%, 23.1917% 26.1500%, 23.8000% 25.5417%, 24.4083% 24.9250%, 25.0250% 24.3167%, 25.6333% 23.7083%, 26.2417% 23.1000%, 26.8500% 22.4833%, 27.4667% 21.8750%, 28.0750% 21.2667%, 28.6833% 20.6583%, 29.2917% 20.0417%, 29.9083% 19.4333%, 30.5167% 18.8250%, 30.5167% 18.8250%, 31.1667% 18.1917%, 31.8250% 17.5750%, 32.5000% 16.9833%, 33.1833% 16.4083%, 33.8833% 15.8500%, 34.5833% 15.3167%, 35.3000% 14.8000%, 36.0250% 14.3083%, 36.7583% 13.8250%, 37.5083% 13.3750%, 38.2583% 12.9333%, 39.0167% 12.5167%, 39.7833% 12.1250%, 40.5583% 11.7417%, 41.3417% 11.3917%, 42.1333% 11.0500%, 42.9250% 10.7333%, 43.7250% 10.4333%, 44.5333% 10.1583%, 45.3500% 9.9000%, 46.1667% 9.6583%, 46.9833% 9.4417%, 47.8083% 9.2417%, 48.6417% 9.0583%, 49.4667% 8.9000%, 50.3000% 8.7583%, 51.1417% 8.6417%, 51.9833% 8.5417%, 52.8167% 8.4583%, 53.6667% 8.4000%, 54.5083% 8.3583%, 55.3500% 8.3333%, 56.1917% 8.3333%, 57.0417% 8.3500%, 57.8833% 8.3917%, 58.7250% 8.4500%, 59.5667% 8.5250%, 60.4000% 8.6250%, 61.2417% 8.7417%) padding-box; --ex-poly-sunny: polygon(59.4500% 14.4333%, 60.1167% 15.0167%, 60.7833% 15.6000%, 61.6083% 16.3083%, 62.2250% 16.8000%, 62.8917% 17.2167%, 63.7000% 17.5750%, 64.5417% 17.8250%, 65.2417% 17.9333%, 66.2000% 18.0167%, 67.2000% 18.0833%, 68.0833% 18.1417%, 68.9750% 18.2000%, 69.8583% 18.2667%, 70.7417% 18.3250%, 71.6333% 18.3833%, 72.5167% 18.4417%, 72.5167% 18.4417%, 73.7750% 18.5333%, 74.8250% 18.6167%, 75.7083% 18.7167%, 76.4417% 18.8500%, 77.0833% 19.0250%, 77.7417% 19.3000%, 78.5083% 19.7500%, 79.2000% 20.2917%, 79.8167% 20.9250%, 80.3500% 21.6333%, 80.7750% 22.4167%, 81.0167% 23.0333%, 81.1833% 23.6917%, 81.3083% 24.4500%, 81.4000% 25.3583%, 81.4917% 26.4500%, 81.5750% 27.6583%, 81.6333% 28.5417%, 81.6917% 29.4250%, 81.7500% 30.3167%, 81.8167% 31.2000%, 81.8750% 32.0833%, 81.9333% 32.9667%, 82.0083% 34.0167%, 82.0833% 34.9083%, 82.2167% 35.6167%, 82.4917% 36.4583%, 82.8750% 37.2583%, 83.2833% 37.8833%, 83.8083% 38.5333%, 84.5167% 39.3500%, 85.1000% 40.0167%, 85.6833% 40.6833%, 86.2667% 41.3500%, 86.8500% 42.0250%, 87.4333% 42.6917%, 88.0167% 43.3583%, 88.7750% 44.2250%, 89.5083% 45.0833%, 90.1083% 45.8167%, 90.5833% 46.4500%, 90.9500% 47.0333%, 91.2167% 47.6000%, 91.4833% 48.4417%, 91.6333% 49.3167%, 91.6667% 50.2000%, 91.5833% 51.0750%, 91.3750% 51.9417%, 91.1083% 52.6583%, 90.8000% 53.2250%, 90.3917% 53.8333%, 89.8667% 54.5083%, 89.2083% 55.2833%, 88.4083% 56.2083%, 87.7667% 56.9500%, 87.1833% 57.6167%, 86.6000% 58.2833%, 86.0167% 58.9500%, 85.4333% 59.6250%, 84.8500% 60.2917%, 84.2250% 61.0000%, 83.5500% 61.7833%, 83.1083% 62.3750%, 82.6917% 63.1000%, 82.3583% 63.9167%, 82.1500% 64.7167%, 82.0500% 65.4500%, 81.9667% 66.5167%, 81.9083% 67.4333%, 81.8500% 68.3167%, 81.7833% 69.2000%, 81.7250% 70.0833%, 81.6667% 70.9750%, 81.6083% 71.8583%, 81.5417% 72.8583%, 81.4500% 74.0667%, 81.3667% 75.0667%, 81.2583% 75.9083%, 81.1167% 76.6167%, 80.9333% 77.2333%, 80.6000% 77.9417%, 80.1250% 78.7000%, 79.5583% 79.3750%, 78.9083% 79.9667%, 78.1833% 80.4750%, 77.4083% 80.8667%, 76.8167% 81.0750%, 76.1417% 81.2250%, 75.3417% 81.3417%, 74.3917% 81.4333%, 73.2500% 81.5167%, 72.1250% 81.5917%, 71.2417% 81.6583%, 70.3583% 81.7167%, 69.4750% 81.7750%, 68.5833% 81.8333%, 67.7000% 81.9000%, 66.8167% 81.9583%, 65.7333% 82.0333%, 64.9167% 82.1167%, 64.1750% 82.2833%, 63.3417% 82.5833%, 62.5583% 82.9917%, 61.9750% 83.4000%, 61.2750% 83.9917%, 60.4917% 84.6667%, 59.8250% 85.2500%, 59.1583% 85.8417%, 58.4833% 86.4250%, 57.8167% 87.0083%, 57.1500% 87.5917%, 56.4833% 88.1750%, 55.5500% 88.9833%, 54.7333% 89.6833%, 54.0250% 90.2500%, 53.4000% 90.6917%, 52.8250% 91.0250%, 52.2000% 91.3000%, 51.3417% 91.5417%, 50.4667% 91.6583%, 49.5833% 91.6667%, 48.7083% 91.5500%, 47.8500% 91.3167%, 47.2083% 91.0500%, 46.6333% 90.7167%, 46.0167% 90.2750%, 45.3167% 89.7167%, 44.5000% 89.0250%, 43.5583% 88.2083%, 42.8917% 87.6250%, 42.2250% 87.0417%, 41.5583% 86.4583%, 40.8833% 85.8750%, 40.2167% 85.2917%, 39.5500% 84.7083%, 38.7750% 84.0333%, 38.0583% 83.4333%, 37.4917% 83.0250%, 36.7083% 82.6083%, 35.8750% 82.3000%, 35.1250% 82.1250%, 34.3250% 82.0333%, 33.2417% 81.9583%, 32.3583% 81.9000%, 31.4667% 81.8417%, 30.5833% 81.7833%, 29.7000% 81.7167%, 28.8083% 81.6583%, 27.9250% 81.6000%, 26.8250% 81.5250%, 25.6750% 81.4417%, 24.7083% 81.3500%, 23.9083% 81.2333%, 23.2250% 81.0833%, 22.6250% 80.8833%, 21.8667% 80.5000%, 21.1333% 80.0000%, 20.4750% 79.4167%, 19.9000% 78.7417%, 19.4250% 77.9917%, 19.0833% 77.2750%, 18.8917% 76.6583%, 18.7500% 75.9583%, 18.6417% 75.1250%, 18.5500% 74.1333%, 18.4667% 72.9417%, 18.3917% 71.9167%, 18.3333% 71.0250%, 18.2750% 70.1417%, 18.2167% 69.2583%, 18.1583% 68.3750%, 18.0917% 67.4833%, 18.0333% 66.6000%, 17.9500% 65.5083%, 17.8583% 64.7583%, 17.6583% 63.9750%, 17.3333% 63.1500%, 16.9167% 62.4083%, 16.4833% 61.8250%, 15.8250% 61.0583%, 15.1917% 60.3333%, 14.6083% 59.6667%, 14.0250% 58.9917%, 13.4417% 58.3250%, 12.8583% 57.6583%, 12.2667% 56.9917%, 11.6500% 56.2750%, 10.8333% 55.3417%, 10.1750% 54.5500%, 9.6333% 53.8750%, 9.2167% 53.2667%, 8.9083% 52.6917%, 8.6333% 52.0000%, 8.4250% 51.1333%, 8.3333% 50.2583%, 8.3583% 49.3750%, 8.5000% 48.5000%, 8.7667% 47.6500%, 9.0333% 47.0750%, 9.3917% 46.4917%, 9.8583% 45.8583%, 10.4417% 45.1333%, 11.1750% 44.2833%, 11.9417% 43.4000%, 12.5250% 42.7333%, 13.1083% 42.0667%, 13.6917% 41.3917%, 14.2750% 40.7250%, 14.8583% 40.0583%, 15.4417% 39.3917%, 16.1500% 38.5833%, 16.6917% 37.9167%, 17.1000% 37.3083%, 17.4917% 36.5083%, 17.7667% 35.6667%, 17.9083% 34.9583%, 17.9917% 34.0833%, 18.0583% 33.0250%, 18.1167% 32.1417%, 18.1833% 31.2583%, 18.2417% 30.3667%, 18.3000% 29.4833%, 18.3583% 28.6000%, 18.4250% 27.7083%, 18.5000% 26.5250%, 18.5917% 25.4250%, 18.6833% 24.5000%, 18.8083% 23.7333%, 18.9667% 23.0750%, 19.2000% 22.4667%, 19.6250% 21.6833%, 20.1417% 20.9667%, 20.7500% 20.3333%, 21.4417% 19.7833%, 22.2083% 19.3250%, 22.8833% 19.0333%, 23.5083% 18.8583%, 24.2417% 18.7250%, 25.1083% 18.6250%, 26.1500% 18.5333%, 27.4000% 18.4500%, 28.3083% 18.3917%, 29.2000% 18.3250%, 30.0833% 18.2667%, 30.9667% 18.2083%, 31.8583% 18.1500%, 32.7417% 18.0833%, 33.7250% 18.0167%, 34.7083% 17.9417%, 35.4083% 17.8333%, 36.2417% 17.5917%, 37.0583% 17.2417%, 37.7333% 16.8250%, 38.3417% 16.3500%, 39.1750% 15.6333%, 39.8417% 15.0500%, 40.5083% 14.4667%, 41.1750% 13.8833%, 41.8500% 13.3000%, 42.5167% 12.7167%, 43.1833% 12.1333%, 43.9833% 11.4417%, 44.8750% 10.6667%, 45.6333% 10.0333%, 46.2917% 9.5333%, 46.8833% 9.1417%, 47.4500% 8.8500%, 48.2250% 8.5833%, 49.0917% 8.4000%, 49.9750% 8.3333%, 50.8500% 8.3917%, 51.7250% 8.5667%, 52.5083% 8.8333%, 53.0750% 9.1167%, 53.6667% 9.5000%, 54.3250% 10.0000%, 55.0750% 10.6167%, 55.9583% 11.3833%, 56.7750% 12.0917%, 57.4417% 12.6750%, 58.1083% 13.2583%, 58.7750% 13.8500%) padding-box; --ex-poly-4-sided-cookie: polygon(61.5250% 10.1833%, 62.5833% 9.7500%, 63.6333% 9.3833%, 64.6833% 9.0750%, 65.7333% 8.8167%, 66.7833% 8.6167%, 67.8250% 8.4667%, 68.8583% 8.3750%, 69.8833% 8.3333%, 70.9000% 8.3417%, 71.9000% 8.4000%, 72.9000% 8.5083%, 73.8833% 8.6667%, 74.8500% 8.8583%, 75.8083% 9.1083%, 76.7417% 9.3917%, 77.6667% 9.7250%, 78.5667% 10.0917%, 79.4500% 10.5000%, 80.3083% 10.9500%, 81.1500% 11.4333%, 81.9667% 11.9583%, 82.7583% 12.5167%, 83.5250% 13.1083%, 84.2667% 13.7333%, 84.9833% 14.3833%, 85.6667% 15.0750%, 86.3167% 15.7833%, 86.9333% 16.5250%, 87.5250% 17.3000%, 88.0833% 18.0917%, 88.6000% 18.9083%, 89.0833% 19.7500%, 89.5250% 20.6167%, 89.9333% 21.5000%, 90.3000% 22.4000%, 90.6333% 23.3250%, 90.9167% 24.2667%, 91.1500% 25.2167%, 91.3500% 26.1917%, 91.5000% 27.1750%, 91.6000% 28.1667%, 91.6583% 29.1750%, 91.6667% 30.1917%, 91.6167% 31.2250%, 91.5250% 32.2583%, 91.3750% 33.2917%, 91.1667% 34.3417%, 90.9083% 35.3917%, 90.5917% 36.4417%, 90.2167% 37.5000%, 89.7917% 38.5417%, 89.3833% 39.4667%, 88.9833% 40.3917%, 88.5833% 41.3250%, 88.1917% 42.2667%, 87.8500% 43.2250%, 87.5500% 44.1917%, 87.3000% 45.1750%, 87.1000% 46.1667%, 86.9417% 47.1583%, 86.8333% 48.1583%, 86.7667% 49.1583%, 86.7583% 50.1583%, 86.7833% 51.1667%, 86.8667% 52.1667%, 86.9917% 53.1667%, 87.1583% 54.1583%, 87.3750% 55.1417%, 87.6417% 56.1167%, 87.9583% 57.0833%, 88.3167% 58.0417%, 88.7083% 58.9750%, 89.1167% 59.9083%, 89.5167% 60.8333%, 89.9333% 61.7917%, 90.3417% 62.8417%, 90.7000% 63.9000%, 91.0000% 64.9500%, 91.2417% 66.0000%, 91.4250% 67.0417%, 91.5583% 68.0833%, 91.6417% 69.1083%, 91.6667% 70.1333%, 91.6417% 71.1500%, 91.5750% 72.1500%, 91.4583% 73.1500%, 91.2917% 74.1250%, 91.0833% 75.0917%, 90.8250% 76.0417%, 90.5250% 76.9750%, 90.1917% 77.8917%, 89.8083% 78.7917%, 89.3917% 79.6667%, 88.9333% 80.5250%, 88.4333% 81.3583%, 87.9083% 82.1667%, 87.3417% 82.9583%, 86.7417% 83.7167%, 86.1083% 84.4500%, 85.4500% 85.1583%, 84.7500% 85.8333%, 84.0333% 86.4750%, 83.2833% 87.0917%, 82.5083% 87.6667%, 81.7083% 88.2167%, 80.8833% 88.7250%, 80.0333% 89.2000%, 79.1667% 89.6333%, 78.2750% 90.0333%, 77.3667% 90.3917%, 76.4417% 90.7083%, 75.5000% 90.9750%, 74.5417% 91.2083%, 73.5667% 91.3917%, 72.5750% 91.5333%, 71.5750% 91.6250%, 70.5667% 91.6667%, 69.5500% 91.6583%, 68.5250% 91.6000%, 67.4833% 91.4917%, 66.4417% 91.3250%, 65.4000% 91.1083%, 64.3500% 90.8333%, 63.2917% 90.5000%, 62.2417% 90.1167%, 61.2250% 89.6917%, 60.3000% 89.2833%, 59.3750% 88.8833%, 58.4417% 88.4833%, 57.4917% 88.1000%, 56.5333% 87.7667%, 55.5583% 87.4833%, 54.5750% 87.2500%, 53.5917% 87.0583%, 52.5917% 86.9083%, 51.5917% 86.8167%, 50.5917% 86.7583%, 49.5833% 86.7583%, 48.5833% 86.8000%, 47.5833% 86.8917%, 46.5833% 87.0250%, 45.5917% 87.2083%, 44.6083% 87.4417%, 43.6333% 87.7167%, 42.6750% 88.0417%, 41.7250% 88.4083%, 40.7917% 88.8167%, 39.8667% 89.2167%, 38.9333% 89.6167%, 37.9500% 90.0417%, 36.8917% 90.4417%, 35.8417% 90.7833%, 34.7833% 91.0667%, 33.7417% 91.2917%, 32.7000% 91.4667%, 31.6583% 91.5833%, 30.6333% 91.6500%, 29.6083% 91.6667%, 28.6000% 91.6333%, 27.6000% 91.5500%, 26.6083% 91.4167%, 25.6333% 91.2417%, 24.6667% 91.0250%, 23.7250% 90.7583%, 22.7917% 90.4500%, 21.8833% 90.1000%, 20.9917% 89.7083%, 20.1167% 89.2750%, 19.2667% 88.8083%, 18.4333% 88.3083%, 17.6333% 87.7667%, 16.8500% 87.1917%, 16.1000% 86.5833%, 15.3750% 85.9500%, 14.6750% 85.2750%, 14.0083% 84.5750%, 13.3667% 83.8500%, 12.7667% 83.0917%, 12.1917% 82.3083%, 11.6583% 81.5000%, 11.1500% 80.6750%, 10.6917% 79.8167%, 10.2583% 78.9500%, 9.8750% 78.0500%, 9.5250% 77.1417%, 9.2250% 76.2083%, 8.9583% 75.2583%, 8.7417% 74.3000%, 8.5667% 73.3167%, 8.4417% 72.3333%, 8.3667% 71.3250%, 8.3333% 70.3167%, 8.3500% 69.2917%, 8.4250% 68.2667%, 8.5500% 67.2250%, 8.7250% 66.1833%, 8.9583% 65.1333%, 9.2417% 64.0833%, 9.5917% 63.0333%, 9.9917% 61.9750%, 10.4083% 60.9917%, 10.8167% 60.0667%, 11.2167% 59.1417%, 11.6167% 58.2083%, 11.9833% 57.2583%, 12.3083% 56.2917%, 12.5750% 55.3167%, 12.8083% 54.3333%, 12.9833% 53.3417%, 13.1167% 52.3417%, 13.2000% 51.3417%, 13.2417% 50.3417%, 13.2333% 49.3333%, 13.1833% 48.3333%, 13.0833% 47.3333%, 12.9333% 46.3417%, 12.7333% 45.3500%, 12.4917% 44.3667%, 12.2083% 43.3917%, 11.8750% 42.4333%, 11.4917% 41.4833%, 11.0833% 40.5583%, 10.6833% 39.6333%, 10.2833% 38.7083%, 9.8500% 37.6833%, 9.4667% 36.6250%, 9.1417% 35.5750%, 8.8750% 34.5250%, 8.6583% 33.4833%, 8.5000% 32.4417%, 8.3917% 31.4000%, 8.3417% 30.3750%, 8.3417% 29.3583%, 8.3833% 28.3500%, 8.4750% 27.3500%, 8.6167% 26.3667%, 8.8083% 25.3917%, 9.0417% 24.4333%, 9.3167% 23.4917%, 9.6333% 22.5667%, 10.0000% 21.6583%, 10.4000% 20.7667%, 10.8333% 19.9000%, 11.3083% 19.0583%, 11.8250% 18.2333%, 12.3750% 17.4333%, 12.9583% 16.6583%, 13.5750% 15.9167%, 14.2167% 15.1917%, 14.9000% 14.5083%, 15.6000% 13.8417%, 16.3417% 13.2167%, 17.1000% 12.6167%, 17.8917% 12.0583%, 18.7000% 11.5250%, 19.5417% 11.0333%, 20.4000% 10.5750%, 21.2750% 10.1583%, 22.1750% 9.7833%, 23.0917% 9.4500%, 24.0250% 9.1500%, 24.9833% 8.9000%, 25.9500% 8.6917%, 26.9250% 8.5333%, 27.9167% 8.4167%, 28.9250% 8.3500%, 29.9417% 8.3333%, 30.9667% 8.3667%, 31.9917% 8.4500%, 33.0333% 8.5833%, 34.0750% 8.7750%, 35.1250% 9.0250%, 36.1750% 9.3250%, 37.2333% 9.6833%, 38.2833% 10.1000%, 39.2333% 10.5083%, 40.1667% 10.9167%, 41.0917% 11.3167%, 42.0250% 11.7167%, 42.9833% 12.0667%, 43.9500% 12.3750%, 44.9250% 12.6417%, 45.9167% 12.8583%, 46.9083% 13.0250%, 47.9083% 13.1417%, 48.9083% 13.2167%, 49.9083% 13.2500%, 50.9167% 13.2250%, 51.9167% 13.1583%, 52.9167% 13.0500%, 53.9083% 12.8917%, 54.9000% 12.6833%, 55.8750% 12.4250%, 56.8417% 12.1250%, 57.8000% 11.7833%, 58.7417% 11.3917%, 59.6750% 10.9833%, 60.6000% 10.5833%, 61.5250% 10.1833%) padding-box; --ex-poly-oval: polygon(68.5750% 8.3583%, 69.3417% 8.4000%, 70.1000% 8.4583%, 70.8500% 8.5333%, 71.6000% 8.6250%, 72.3333% 8.7417%, 73.0583% 8.8667%, 73.7833% 9.0167%, 74.4917% 9.1833%, 75.1917% 9.3667%, 75.8833% 9.5750%, 76.5583% 9.7917%, 77.2333% 10.0333%, 77.8917% 10.2917%, 78.5417% 10.5667%, 79.1750% 10.8667%, 79.8000% 11.1833%, 80.4167% 11.5167%, 81.0250% 11.8667%, 81.6083% 12.2417%, 82.1917% 12.6250%, 82.7583% 13.0417%, 83.3083% 13.4667%, 83.8500% 13.9167%, 84.3750% 14.3833%, 84.8833% 14.8667%, 85.3750% 15.3750%, 85.8583% 15.8917%, 86.3083% 16.4250%, 86.7500% 16.9667%, 87.1667% 17.5250%, 87.5667% 18.1000%, 87.9500% 18.6833%, 88.3083% 19.2750%, 88.6583% 19.8833%, 88.9750% 20.5083%, 89.2833% 21.1417%, 89.5667% 21.7833%, 89.8417% 22.4417%, 90.0917% 23.1000%, 90.3167% 23.7750%, 90.5333% 24.4667%, 90.7250% 25.1583%, 90.9000% 25.8667%, 91.0583% 26.5750%, 91.2000% 27.3000%, 91.3167% 28.0333%, 91.4250% 28.7750%, 91.5083% 29.5250%, 91.5750% 30.2750%, 91.6250% 31.0417%, 91.6500% 31.8167%, 91.6667% 32.5917%, 91.6583% 33.3750%, 91.6417% 34.1667%, 91.6000% 34.9667%, 91.5417% 35.7667%, 91.4667% 36.5750%, 91.3750% 37.3917%, 91.2667% 38.2083%, 91.1417% 39.0333%, 91.0000% 39.8583%, 90.8333% 40.6917%, 90.6583% 41.5333%, 90.4583% 42.3667%, 90.2500% 43.2167%, 90.0167% 44.0583%, 89.7750% 44.9083%, 89.5083% 45.7583%, 89.2333% 46.6083%, 88.9333% 47.4667%, 88.6250% 48.3250%, 88.2917% 49.1833%, 87.9417% 50.0417%, 87.5833% 50.9000%, 87.2083% 51.7583%, 86.8083% 52.6250%, 86.4000% 53.4833%, 85.9667% 54.3417%, 85.5250% 55.2000%, 85.0667% 56.0583%, 84.5917% 56.9167%, 84.1000% 57.7750%, 83.5917% 58.6250%, 83.0667% 59.4750%, 82.5250% 60.3250%, 81.9750% 61.1750%, 81.4000% 62.0167%, 80.8167% 62.8583%, 80.2167% 63.6917%, 79.6000% 64.5250%, 78.9667% 65.3583%, 78.3167% 66.1833%, 77.6500% 67.0000%, 76.9750% 67.8167%, 76.2833% 68.6250%, 75.5750% 69.4333%, 74.8500% 70.2250%, 74.1083% 71.0167%, 73.3583% 71.8083%, 72.5833% 72.5833%, 72.5833% 72.5833%, 71.8083% 73.3583%, 71.0167% 74.1083%, 70.2250% 74.8500%, 69.4333% 75.5750%, 68.6250% 76.2833%, 67.8167% 76.9750%, 67.0000% 77.6500%, 66.1833% 78.3167%, 65.3583% 78.9667%, 64.5250% 79.6000%, 63.6917% 80.2167%, 62.8583% 80.8167%, 62.0167% 81.4000%, 61.1750% 81.9750%, 60.3250% 82.5250%, 59.4750% 83.0667%, 58.6250% 83.5917%, 57.7750% 84.1000%, 56.9167% 84.5917%, 56.0583% 85.0667%, 55.2000% 85.5250%, 54.3417% 85.9667%, 53.4833% 86.4000%, 52.6250% 86.8083%, 51.7583% 87.2083%, 50.9000% 87.5833%, 50.0417% 87.9417%, 49.1833% 88.2917%, 48.3250% 88.6250%, 47.4667% 88.9333%, 46.6083% 89.2333%, 45.7583% 89.5083%, 44.9083% 89.7750%, 44.0583% 90.0167%, 43.2167% 90.2500%, 42.3667% 90.4583%, 41.5333% 90.6583%, 40.6917% 90.8333%, 39.8583% 91.0000%, 39.0333% 91.1417%, 38.2083% 91.2667%, 37.3917% 91.3750%, 36.5750% 91.4667%, 35.7667% 91.5417%, 34.9667% 91.6000%, 34.1667% 91.6417%, 33.3750% 91.6583%, 32.5917% 91.6667%, 31.8167% 91.6500%, 31.0417% 91.6250%, 30.2750% 91.5750%, 29.5250% 91.5083%, 28.7750% 91.4250%, 28.0333% 91.3167%, 27.3000% 91.2000%, 26.5750% 91.0583%, 25.8667% 90.9000%, 25.1583% 90.7250%, 24.4667% 90.5333%, 23.7750% 90.3167%, 23.1000% 90.0917%, 22.4417% 89.8417%, 21.7833% 89.5667%, 21.1417% 89.2833%, 20.5083% 88.9750%, 19.8833% 88.6583%, 19.2750% 88.3083%, 18.6833% 87.9500%, 18.1000% 87.5667%, 17.5250% 87.1667%, 16.9667% 86.7500%, 16.4250% 86.3083%, 15.8917% 85.8583%, 15.3750% 85.3750%, 14.8667% 84.8833%, 14.3833% 84.3750%, 13.9167% 83.8500%, 13.4667% 83.3083%, 13.0417% 82.7583%, 12.6250% 82.1917%, 12.2417% 81.6083%, 11.8667% 81.0250%, 11.5167% 80.4167%, 11.1833% 79.8000%, 10.8667% 79.1750%, 10.5667% 78.5417%, 10.2917% 77.8917%, 10.0333% 77.2333%, 9.7917% 76.5583%, 9.5750% 75.8833%, 9.3667% 75.1917%, 9.1833% 74.4917%, 9.0167% 73.7833%, 8.8667% 73.0583%, 8.7417% 72.3333%, 8.6250% 71.6000%, 8.5333% 70.8500%, 8.4583% 70.1000%, 8.4000% 69.3417%, 8.3583% 68.5750%, 8.3417% 67.8000%, 8.3333% 67.0167%, 8.3500% 66.2250%, 8.3750% 65.4333%, 8.4250% 64.6333%, 8.4917% 63.8250%, 8.5750% 63.0167%, 8.6750% 62.2000%, 8.7917% 61.3750%, 8.9333% 60.5500%, 9.0833% 59.7250%, 9.2500% 58.8917%, 9.4417% 58.0500%, 9.6417% 57.2083%, 9.8667% 56.3667%, 10.1000% 55.5167%, 10.3583% 54.6667%, 10.6250% 53.8167%, 10.9167% 52.9583%, 11.2167% 52.1083%, 11.5417% 51.2500%, 11.8750% 50.3917%, 12.2333% 49.5250%, 12.6000% 48.6667%, 12.9917% 47.8083%, 13.3917% 46.9500%, 13.8167% 46.0917%, 14.2500% 45.2250%, 14.7000% 44.3667%, 15.1667% 43.5083%, 15.6500% 42.6583%, 16.1500% 41.8000%, 16.6667% 40.9500%, 17.2000% 40.1000%, 17.7500% 39.2500%, 18.3083% 38.4083%, 18.8917% 37.5583%, 19.4833% 36.7250%, 20.0917% 35.8917%, 20.7167% 35.0583%, 21.3583% 34.2333%, 22.0167% 33.4083%, 22.6833% 32.5917%, 23.3750% 31.7750%, 24.0750% 30.9750%, 24.7917% 30.1667%, 25.5167% 29.3750%, 26.2667% 28.5833%, 27.0250% 27.8000%, 27.8000% 27.0250%, 28.5833% 26.2667%, 29.3750% 25.5167%, 30.1667% 24.7917%, 30.9750% 24.0750%, 31.7750% 23.3750%, 32.5917% 22.6833%, 33.4083% 22.0167%, 34.2333% 21.3583%, 35.0583% 20.7167%, 35.8917% 20.0917%, 36.7250% 19.4833%, 37.5583% 18.8917%, 38.4083% 18.3083%, 39.2500% 17.7500%, 40.1000% 17.2000%, 40.9500% 16.6667%, 41.8000% 16.1500%, 42.6583% 15.6500%, 43.5083% 15.1667%, 44.3667% 14.7000%, 45.2250% 14.2500%, 46.0917% 13.8167%, 46.9500% 13.3917%, 47.8083% 12.9917%, 48.6667% 12.6000%, 49.5250% 12.2333%, 50.3917% 11.8750%, 51.2500% 11.5417%, 52.1083% 11.2167%, 52.9583% 10.9167%, 53.8167% 10.6250%, 54.6667% 10.3583%, 55.5167% 10.1000%, 56.3667% 9.8667%, 57.2083% 9.6417%, 58.0500% 9.4417%, 58.8917% 9.2500%, 59.7250% 9.0833%, 60.5500% 8.9333%, 61.3750% 8.7917%, 62.2000% 8.6750%, 63.0167% 8.5750%, 63.8250% 8.4917%, 64.6333% 8.4250%, 65.4333% 8.3750%, 66.2250% 8.3500%, 67.0167% 8.3333%, 67.8000% 8.3417%) padding-box; background: currentColor; scale: 1.19; transform-origin: 50% 50%; will-change: transform, clip-path;
+  animation: ex-l-morph 4550ms infinite, ex-l-in 2600ms infinite, ex-l-out 4666ms linear infinite; animation-timing-function: linear(0 0%, 0.0019 0.69%, 0.0075 1.37%, 0.0165 2.06%, 0.0295 2.79%, 0.0458 3.52%, 0.0661 4.3%, 0.0908 5.12%, 0.1184 5.94%, 0.1713 7.36%, 0.2393 9%, 0.3139 10.69%, 0.4766 14.26%, 0.5482 15.86%, 0.621 17.55%, 0.6861 19.15%, 0.7536 20.93%, 0.8135 22.66%, 0.8673 24.4%, 0.9136 26.09%, 0.9362 27%, 0.958 27.96%, 0.977 28.88%, 0.9952 29.84%, 1.0262 31.76%, 1.0397 32.76%, 1.0516 33.77%, 1.0707 35.82%, 1.0841 37.97%, 1.0921 40.25%, 1.0948 42.72%, 1.0916 45.69%, 1 45.69%, 1 100%), linear(0 0%, 0.0019 0.69%, 0.0075 1.37%, 0.0165 2.06%, 0.0295 2.79%, 0.0458 3.52%, 0.0661 4.3%, 0.0908 5.12%, 0.1184 5.94%, 0.1713 7.36%, 0.2393 9%, 0.3139 10.69%, 0.4766 14.26%, 0.5482 15.86%, 0.621 17.55%, 0.6861 19.15%, 0.7536 20.93%, 0.8135 22.66%, 0.8673 24.4%, 0.9136 26.09%, 0.9362 27%, 0.958 27.96%, 0.977 28.88%, 0.9952 29.84%, 1.0262 31.76%, 1.0397 32.76%, 1.0516 33.77%, 1.0707 35.82%, 1.0841 37.97%, 1.0921 40.25%, 1.0948 42.72%, 1.0916 45.69%, 1 45.69%, 1 100%), linear; clip-path: var(--ex-poly-soft-burst); }
+[data-ui="expressive"] svg.animate-spin > * { display: none; }
+@keyframes ex-l-morph { 0% { clip-path: var(--ex-poly-soft-burst); } 14.2857% { clip-path: var(--ex-poly-9-sided-cookie); } 28.5714% { clip-path: var(--ex-poly-pentagon); } 42.8571% { clip-path: var(--ex-poly-pill); } 57.1429% { clip-path: var(--ex-poly-sunny); } 71.4286% { clip-path: var(--ex-poly-4-sided-cookie); } 85.7143% { clip-path: var(--ex-poly-oval); } 100% { clip-path: var(--ex-poly-soft-burst); } }
+@keyframes ex-l-in { 0% { transform: rotate(0); } 25% { transform: rotate(90deg); } 50% { transform: rotate(180deg); } 75% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
+@keyframes ex-l-out { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] svg.animate-spin { animation-timing-function: cubic-bezier(0.34, 0.88, 0.34, 1), cubic-bezier(0.34, 0.88, 0.34, 1), linear; } }
+
+/* rows are 2px apart: the list's divide-y lines would show as dark seams between the tiles */
+[data-ui="expressive"] .divide-y > * { border-color: transparent !important; }
+
+/* Other sliders: Material 3 Expressive selection slider, geometry from @m3e/web (docs/M3E.md). The input stays the control; effects/m3eSlider.ts adds the overlay below
+   (active track, inactive track, handle, value label) and the native parts are hidden. 4 px handle that narrows to 2 px held, 6 px gaps, 2 px inside corners. */
+[data-ui="expressive"] .bt-range[data-m3s]:not(.bt-range-v) { background: none; --rng-h: 1.75rem; }
+[data-ui="expressive"] .bt-range-v[data-m3s] { background: none; }
+[data-ui="expressive"] .bt-range[data-m3s]::-webkit-slider-runnable-track { background: transparent; }
+[data-ui="expressive"] .bt-range[data-m3s]::-moz-range-track { background: transparent; }
+[data-ui="expressive"] .bt-range[data-m3s]::-webkit-slider-thumb { opacity: 0; }
+[data-ui="expressive"] .bt-range[data-m3s]::-moz-range-thumb { opacity: 0; }
+[data-ui="expressive"] .bt-m3s { --th: 16px; --hw: 4px; --g: 6px; --half: calc(var(--hw) / 2 + var(--g)); --zp: 0px; --x: calc(var(--f) * var(--W)); position: absolute; height: 0; pointer-events: none; z-index: 1; }
+[data-ui="expressive"] .bt-m3s[data-pressed] { --hw: 2px; }
+[data-ui="expressive"] .bt-m3s > i { position: absolute; top: calc(var(--th) / -2); height: var(--th); transition: width 0s, left 0s; }
+/* four parts that work for a plain slider (the middle is the left end) and a centred one: the track below the middle, the active run between the middle and the handle, the track beyond the handle */
+[data-ui="expressive"] .bt-m3s > .i0 { left: 0; width: max(0px, min(calc(var(--x) - var(--half)), var(--zp))); background: color-mix(in oklab, hsl(var(--accent)) 22%, hsl(var(--bg))); border-radius: 9999px 2px 2px 9999px; }
+[data-ui="expressive"] .bt-m3s > .a { left: min(var(--zp), calc(var(--x) + var(--half))); width: max(0px, calc(max(var(--zp) - var(--x), var(--x) - var(--zp)) - var(--half))); background: var(--rng-fill); border-radius: 9999px 2px 2px 9999px; }
+[data-ui="expressive"] .bt-m3s[data-c] > .a { border-radius: 2px; }
+[data-ui="expressive"] .bt-m3s > .i { left: max(calc(var(--x) + var(--half)), var(--zp)); right: 0; background: color-mix(in oklab, hsl(var(--accent)) 22%, hsl(var(--bg))); border-radius: 2px 9999px 9999px 2px; }
+[data-ui="expressive"] .bt-m3s > .h { left: calc(var(--x) - var(--hw) / 2); width: var(--hw); top: -14px; height: 28px; border-radius: 9999px; background: var(--rng-fill); transition: width 240ms var(--ex-def), left 0s; }
+/* the vertical one: the same parts stood up (minimum at the bottom), the handle a bar across the track */
+[data-ui="expressive"] .bt-m3s.v { --y: calc(var(--f) * var(--H)); width: 0; height: var(--H); }
+[data-ui="expressive"] .bt-m3s.v > i { top: auto; left: calc(var(--th) / -2); width: var(--th); height: auto; }
+[data-ui="expressive"] .bt-m3s.v > .i0 { bottom: 0; left: calc(var(--th) / -2); height: max(0px, min(calc(var(--y) - var(--half)), var(--zp))); width: var(--th); border-radius: 2px 2px 9999px 9999px; }
+[data-ui="expressive"] .bt-m3s.v > .a { left: calc(var(--th) / -2); bottom: min(var(--zp), calc(var(--y) + var(--half))); height: max(0px, calc(max(var(--zp) - var(--y), var(--y) - var(--zp)) - var(--half))); width: var(--th); border-radius: 2px 2px 2px 2px; }
+[data-ui="expressive"] .bt-m3s.v > .i { left: calc(var(--th) / -2); width: var(--th); bottom: max(calc(var(--y) + var(--half)), var(--zp)); top: 0; right: auto; border-radius: 9999px 9999px 2px 2px; }
+[data-ui="expressive"] .bt-m3s.v > .h { left: -14px; width: 28px; top: auto; bottom: calc(var(--y) - var(--hw) / 2); height: var(--hw); transition: height 240ms var(--ex-def), bottom 0s; }
+[data-ui="expressive"] .bt-m3s-v { position: fixed; z-index: 99999; pointer-events: none; min-width: 48px; height: 44px; padding: 0 12px; box-sizing: border-box; display: grid; place-items: center; border-radius: 9999px; background: hsl(var(--fg)); color: hsl(var(--bg)); font: 500 0.95rem/1 inherit; font-variant-numeric: tabular-nums; transform: translateX(-50%) scale(0.4); transform-origin: 50% 100%; opacity: 0; transition: transform 240ms var(--ex-def), opacity 120ms linear; }
+[data-ui="expressive"] .bt-m3s-v.on { transform: translateX(-50%) scale(1); opacity: 1; }
+[data-ui="expressive"] .bt-m3s-v.vv { transform: translate(-100%, -50%) scale(0.4); transform-origin: 100% 50%; }
+[data-ui="expressive"] .bt-m3s-v.vv.on { transform: translate(-100%, -50%) scale(1); }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] .bt-m3s > .h, [data-ui="expressive"] .bt-m3s-v { transition: none; } }
+
+/* ---- menus and drop-downs (M3 Expressive menu): a tonal container, 8 px padding, 48 px rows drawn as separate tiles 2 px apart.
+   The first and last row of a group have large outer corners and small inner ones; hover and focus round a row into a pill with a state layer,
+   the current choice is the primary container. One rule set for context menus, flyouts and the themed drop-downs (they share .bt-menu). */
+[data-ui="expressive"] .bt-menu { background: var(--ex-s3, var(--menu-bg)); border-radius: 24px; padding: 8px; box-shadow: 0 8px 24px -4px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.2); }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > *:not(hr, [role="separator"]), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > *:not(hr, [role="separator"]) { min-height: 44px; border-radius: 6px; margin-block: 1px; padding-inline: 12px; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.01em; background: var(--ex-s2); }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :first-child, [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :first-child { border-top-left-radius: 16px; border-top-right-radius: 16px; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :last-child, [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :last-child { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > *:is(:hover, :focus-visible), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > *:is(:hover, :focus-visible) { border-radius: 24px !important; background: color-mix(in oklab, var(--ex-s2) 80%, hsl(var(--accent))); }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > *:is([aria-selected="true"], [aria-checked="true"], [data-selected]), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > *:is([aria-selected="true"], [aria-checked="true"], [data-selected]) { background: var(--ex-pc); color: var(--ex-on-pc); }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > *:active, [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > *:active { border-radius: 10px !important; }
+[data-ui="expressive"] .bt-menu hr, [data-ui="expressive"] .bt-menu [role="separator"] { min-height: 0; height: 2px; margin: 4px 14px; padding: 0; border: 0; border-radius: 2px; background: hsl(var(--fg) / 0.14); opacity: 1; }
+[data-ui="expressive"] .bt-menu:not(.bt-popover) > :is(hr, [role="separator"]), [data-ui="expressive"] .bt-menu:not(.bt-popover) > [data-glass-list] > :is(hr, [role="separator"]) { animation: none; }
+
+/* Previous, Play and Next are one connected group in the player bar (like the full-screen player): outer corners round, the joins small, 2 px apart. */
+[data-ui="expressive"] .bt-ptransport { gap: 2px; }
+[data-ui="expressive"] .bt-ptransport > .btn { border-radius: 8px !important; }
+[data-ui="expressive"] .bt-ptransport > .btn:first-child { border-radius: 1.5rem 8px 8px 1.5rem !important; }
+[data-ui="expressive"] .bt-ptransport > .btn[title="Next"] { border-radius: 8px 1.5rem 1.5rem 8px !important; }
+[data-ui="expressive"] .bt-ptransport > .btn[title="Queue"] { margin-left: 6px; border-radius: 1.5rem !important; }
+[data-ui="expressive"] .bt-ptransport > .bt-play { border-radius: 1.5rem !important; }
+[data-ui="expressive"] .bt-ptransport > .bt-play[data-playing] { border-radius: 12px !important; }
+/* the connected transport still morphs: hovered buttons relax their outer corners toward a squircle, pressed ones snap squarer (the !important rules above would otherwise pin them) */
+[data-ui="expressive"] .bt-ptransport > .btn { transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff), transform var(--ex-fast-ms) var(--ex-fast); }
+[data-ui="expressive"] .bt-ptransport > .btn:first-child:hover { border-radius: 1rem 4px 4px 1rem !important; }
+[data-ui="expressive"] .bt-ptransport > .btn[title="Next"]:hover { border-radius: 4px 1rem 1rem 4px !important; }
+[data-ui="expressive"] .bt-ptransport > .btn[title="Queue"]:hover { border-radius: 1rem !important; }
+[data-ui="expressive"] .bt-ptransport > .bt-play:not([data-playing]):hover { border-radius: 1rem !important; }
+[data-ui="expressive"] .bt-ptransport > .bt-play[data-playing]:hover { border-radius: 1.5rem !important; }
+[data-ui="expressive"] .bt-ptransport > .btn:active, [data-ui="expressive"] .bt-ptransport > .btn:hover:active { border-radius: 6px !important; transform: scale(0.95); }
+
+/* the chosen button of a switch group (Covers / List) grows wider; other looks keep both the same size */
+[data-ui="expressive"] .bt-btngroup > .btn[aria-pressed="true"] { transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff); }
+
+/* the soft, rounded face of Android's Expressive players (Google Sans Flex with its ROND axis at 100) for the places that carry a song: the player bar, the full-screen player and card titles.
+   Page headings keep the wide Roboto Flex. The app has to bundle the font (for example @fontsource-variable/google-sans-flex/rond.css); without it these fall back to the normal face. */
+[data-ui="expressive"] { --ex-round: "Google Sans Flex Variable", "Google Sans Flex", "Nunito", var(--font); }
+[data-ui="expressive"] :is(.bt-ptitle, .bt-ptitle *, .bt-partist, .bt-partist *, .bt-times, .bt-now, .bt-now *:not(svg *)) { font-family: var(--ex-round); font-variation-settings: "ROND" 100; }
+[data-ui="expressive"] .bt-ptitle { font-weight: 650; }
+
+/* phones: the play button was still 3.6 rem tall (the min-width rules above never lowered width/height) */
+@media (max-width: 767px) {
+  [data-ui="expressive"] .bt-pbar .bt-play { width: 2.6rem; height: 2.6rem; min-width: 0; min-height: 0; }
+  [data-ui="expressive"] .bt-pbar .bt-play[data-playing] { width: 3.2rem; }
+  [data-ui="expressive"] .bt-pbar .bt-play svg { width: 1.2rem; height: 1.2rem; }
+}
+
+/* drop-down lists (Sort, Select, the filter suggestions) are built exactly like the context menu, which is the reference: separate tonal tiles, 6px inner corners, concentric 16px outer corners, a pill under the pointer, the current choice in the primary container. */
+[data-ui="expressive"] .bt-menu.bt-popover[role="listbox"] { padding: 8px; }
+[data-ui="expressive"] .bt-menu > .overflow-y-auto, [data-ui="expressive"] .bt-menu.bt-popover[role="listbox"].overflow-y-auto { display: flex; flex-direction: column; gap: 2px; }
+[data-ui="expressive"] .bt-menu.bt-popover[role="listbox"].overflow-y-auto { padding: 8px; }
+[data-ui="expressive"] .bt-menu [role="option"] { min-height: 44px; border-radius: 6px; padding-inline: 12px; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.01em; background: var(--ex-s2); transition: border-radius var(--ex-fast-ms) var(--ex-fast), background-color var(--ex-eff-ms) var(--ex-eff); }
+[data-ui="expressive"] .bt-menu [role="option"]:first-child { border-top-left-radius: 16px; border-top-right-radius: 16px; }
+[data-ui="expressive"] .bt-menu [role="option"]:last-child { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+[data-ui="expressive"] .bt-menu [role="option"]:is(:hover, :focus-visible, .bt-select-hi) { border-radius: 24px; background: color-mix(in oklab, var(--ex-s2) 80%, hsl(var(--accent))); }
+[data-ui="expressive"] .bt-menu [role="option"][aria-selected="true"]:not(.bt-select-hi):not(:hover) { background: var(--ex-pc); color: var(--ex-on-pc); }
+[data-ui="expressive"] .bt-menu [role="option"]:active { border-radius: 10px; }
+
+/* a heading inside a card, panel or dialog is a section title, not a page title: the big wide face is for the page's own h1 */
+[data-ui="expressive"] :is(.card, .bt-window, .bt-menu, section, aside) h1 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; font-stretch: 100%; font-variation-settings: "wdth" 100; }
+
+/* a title inside a card or a dialog is a title, not a page heading */
+[data-ui="expressive"] :is(.card, .bt-window, .bt-menu) h2 { font-size: 1.15rem; line-height: 1.25; font-weight: 700; font-stretch: 100%; font-variation-settings: "wdth" 100; }
+
+/* Seek: the bar thickness eases, and while the handle is held it keeps changing between circle and cookie */
+
+
+
+
+
+/* the Add button is on screen nearly everywhere, so it gets the most playful shapes: the plus spins a half turn and swells while the menu is open, the button squares off into a squircle, and it wobbles back to a pill when it closes */
+
+/* only this look draws its slider handle as a vertical line, so only here the double arrow reads right */
+[data-ui="expressive"] .bt-range { cursor: ew-resize; }
+[data-ui="expressive"] .bt-range-v { cursor: ns-resize; }
+
+/* a tracklist is a stack of pill tiles: the card around it carries no shape of its own (its larger clip made the outer corners flatter than the tiles), the first and last tile take the big corners */
+[data-ui="expressive"] .card:has(> .divide-y .bt-row:not(.bt-row-flat)) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; overflow: visible !important; }
+[data-ui="expressive"] .divide-y > :first-child .bt-row:not(.bt-row-flat), [data-ui="expressive"] .divide-y > .bt-row:first-child:not(.bt-row-flat) { border-top-left-radius: 22px !important; border-top-right-radius: 22px !important; }
+[data-ui="expressive"] .divide-y > :last-child .bt-row:not(.bt-row-flat), [data-ui="expressive"] .divide-y > .bt-row:last-child:not(.bt-row-flat) { border-bottom-left-radius: 22px !important; border-bottom-right-radius: 22px !important; }
+
+/* the full-screen transport is one connected group: Previous and Next take the inner corner of the Play button next to them, whatever shape it is in (pill, squircle while playing, tighter while pressed) */
+[data-ui="expressive"] .bt-now-transport { --tr-in: 2rem; }
+[data-ui="expressive"] .bt-now-transport:has(.bt-now-play[data-playing]) { --tr-in: 1rem; }
+[data-ui="expressive"] .bt-now-transport:has(.bt-now-play:active) { --tr-in: .75rem; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport { --tr-in: 1.6rem; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport:has(.bt-now-play:active) { --tr-in: 1rem; }
+[data-ui="expressive"] .bt-now-transport .btn:not(.bt-now-play) { transition: border-radius var(--ex-def-ms, 300ms) var(--ex-def, ease); }
+[data-ui="expressive"] .bt-now-transport .btn:first-child:not(.bt-now-play) { border-radius: 2rem var(--tr-in) var(--tr-in) 2rem !important; }
+[data-ui="expressive"] .bt-now-transport .btn:last-child:not(.bt-now-play) { border-radius: var(--tr-in) 2rem 2rem var(--tr-in) !important; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport .btn:first-child:not(.bt-now-play) { border-radius: 9999px var(--tr-in) var(--tr-in) 9999px !important; }
+[data-ui="expressive"]:not([data-glass="real"]) .bt-now-transport .btn:last-child:not(.bt-now-play) { border-radius: var(--tr-in) 9999px 9999px var(--tr-in) !important; }
+
+
+/* the sort select is the first half of a connected group: it follows the group's tonal buttons and corners */
+[data-ui="expressive"] .bt-sortctl > .bt-select { background: var(--btn-bg); color: inherit; border: 0; box-shadow: none; border-radius: var(--ex-outer) var(--ex-inner) var(--ex-inner) var(--ex-outer) !important; }
+[data-ui="expressive"] .bt-sortctl > .bt-select:hover { border-radius: 12px !important; }
+
+/* phone mini player: its thin progress line is a wavy bar while playing, a flat round one when paused */
+@media (max-width: 767px) {
+  [data-ui="expressive"] .bt-pprog { height: 8px !important; background: transparent; overflow: visible; display: flex; align-items: center; padding: 0 12px !important; }
+  [data-ui="expressive"] .bt-pprog > .bt-pprog-fill { height: 4px; border-radius: 2px; background: hsl(var(--accent)); }
+  [data-ui="expressive"] .bt-pprog[data-playing] > .bt-pprog-fill {
+    height: 8px; border-radius: 0; margin-right: 0;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M-20 5 Q-10 2 0 5 Q10 8 20 5 Q30 2 40 5 Q50 8 60 5' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M-20 5 Q-10 2 0 5 Q10 8 20 5 Q30 2 40 5 Q50 8 60 5' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+    -webkit-mask-size: 40px 8px; mask-size: 40px 8px; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
+    animation: ex-pw 1s linear infinite;
+  }
+  @keyframes ex-pw { to { -webkit-mask-position-x: 40px; mask-position-x: 40px; } }
+}
+
+/* Seek (2026-12-10): the bar is carved by a ring around the thumb (negative space) and each end is a round cap that follows the wave; it grows on hover through one registered length only; pointer cursor like the other looks. */
+
+
+
+
+
+/* Add (2026-12-10), from @m3e/web's own button and FAB-menu tokens: at rest the "round" (full) shape; pressed it morphs to the small corner (8px) and back on the library's
+   fast EFFECTS spring (critically damped: no bounce, no wobble); while its menu is open it is "selected": the medium corner (12px), and the plus turns into a cross. */
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost) { --ex-r: 9999px; border-radius: 9999px; clip-path: none; transform: none; animation: none;
+  transition: border-radius var(--ex-eff-ms) var(--ex-eff), background-color 160ms, box-shadow var(--ex-eff-ms) var(--ex-eff); }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost):hover { border-radius: 9999px; transform: none; }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost):active { border-radius: 8px; transform: none; }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost)[aria-expanded="true"] { border-radius: 12px; }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost) > svg { transition: transform var(--ex-fast-ms) var(--ex-fast); }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost)[aria-expanded="true"] > svg { transform: rotate(135deg); }
+
+/* Add (owner, 2026-12-11): a round button; while its menu is open it collapses to the plus (turned into a cross) on a squircle that keeps turning, and it all runs backwards when the menu closes. The shape is drawn on ::before so the cross stays upright. */
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost) { position: relative; isolation: isolate; background: transparent !important; box-shadow: none !important; overflow: visible; transition: padding var(--ex-def-ms) var(--ex-def), min-width var(--ex-def-ms) var(--ex-def); }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost)::before { content: ''; position: absolute; inset: 0; z-index: -1; background: hsl(var(--accent)); border-radius: 9999px; box-shadow: none; transition: border-radius var(--ex-eff-ms) var(--ex-eff), box-shadow var(--ex-eff-ms) var(--ex-eff); }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost):active::before { border-radius: 8px; }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost) > span { display: inline-block; max-width: 6rem; overflow: hidden; white-space: nowrap; transition: max-width var(--ex-def-ms) var(--ex-def), opacity 160ms, margin var(--ex-def-ms) var(--ex-def); }
+/* the Add button is a circle (icon only) open or shut, so opening its menu never moves it or its neighbours; only its shape changes */
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost) { padding: 0 !important; width: 3rem; min-width: 3rem; height: 3rem; min-height: 3rem; aspect-ratio: 1; justify-content: center; }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost) > span { max-width: 0; opacity: 0; margin-left: -0.5rem; }
+/* (owner, 21 Dec) a COOKIE, not a turning square: while the menu is open the circle blossoms into a nine-lobed cookie and turns a little, and closing runs the very same motion backwards (the shape and the turn are both transitions, so nothing snaps). */
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost) { --add-circle: 50.00% 0.00%, 53.27% 0.11%, 56.53% 0.43%, 59.75% 0.96%, 62.94% 1.70%, 66.07% 2.65%, 69.13% 3.81%, 72.11% 5.16%, 75.00% 6.70%, 77.78% 8.43%, 80.44% 10.33%, 82.97% 12.41%, 85.36% 14.64%, 87.59% 17.03%, 89.67% 19.56%, 91.57% 22.22%, 93.30% 25.00%, 94.84% 27.89%, 96.19% 30.87%, 97.35% 33.93%, 98.30% 37.06%, 99.04% 40.25%, 99.57% 43.47%, 99.89% 46.73%, 100.00% 50.00%, 99.89% 53.27%, 99.57% 56.53%, 99.04% 59.75%, 98.30% 62.94%, 97.35% 66.07%, 96.19% 69.13%, 94.84% 72.11%, 93.30% 75.00%, 91.57% 77.78%, 89.67% 80.44%, 87.59% 82.97%, 85.36% 85.36%, 82.97% 87.59%, 80.44% 89.67%, 77.78% 91.57%, 75.00% 93.30%, 72.11% 94.84%, 69.13% 96.19%, 66.07% 97.35%, 62.94% 98.30%, 59.75% 99.04%, 56.53% 99.57%, 53.27% 99.89%, 50.00% 100.00%, 46.73% 99.89%, 43.47% 99.57%, 40.25% 99.04%, 37.06% 98.30%, 33.93% 97.35%, 30.87% 96.19%, 27.89% 94.84%, 25.00% 93.30%, 22.22% 91.57%, 19.56% 89.67%, 17.03% 87.59%, 14.64% 85.36%, 12.41% 82.97%, 10.33% 80.44%, 8.43% 77.78%, 6.70% 75.00%, 5.16% 72.11%, 3.81% 69.13%, 2.65% 66.07%, 1.70% 62.94%, 0.96% 59.75%, 0.43% 56.53%, 0.11% 53.27%, 0.00% 50.00%, 0.11% 46.73%, 0.43% 43.47%, 0.96% 40.25%, 1.70% 37.06%, 2.65% 33.93%, 3.81% 30.87%, 5.16% 27.89%, 6.70% 25.00%, 8.43% 22.22%, 10.33% 19.56%, 12.41% 17.03%, 14.64% 14.64%, 17.03% 12.41%, 19.56% 10.33%, 22.22% 8.43%, 25.00% 6.70%, 27.89% 5.16%, 30.87% 3.81%, 33.93% 2.65%, 37.06% 1.70%, 40.25% 0.96%, 43.47% 0.43%, 46.73% 0.11%; --add-cookie: 50.00% 0.50%, 53.19% 1.33%, 56.11% 3.56%, 58.65% 6.49%, 60.91% 9.28%, 63.17% 11.19%, 65.78% 11.91%, 68.93% 11.60%, 72.60% 10.86%, 76.44% 10.43%, 79.93% 10.99%, 82.58% 12.85%, 84.11% 15.89%, 84.61% 19.64%, 84.55% 23.49%, 84.61% 26.87%, 85.42% 29.55%, 87.33% 31.59%, 90.24% 33.33%, 93.60% 35.20%, 96.60% 37.51%, 98.47% 40.36%, 98.75% 43.58%, 97.49% 46.89%, 95.20% 50.00%, 92.72% 52.80%, 90.87% 55.38%, 90.20% 58.00%, 90.72% 60.91%, 92.01% 64.26%, 93.28% 67.93%, 93.75% 71.57%, 92.87% 74.75%, 90.56% 77.10%, 87.17% 78.52%, 83.35% 79.25%, 79.81% 79.81%, 77.02% 80.81%, 75.10% 82.71%, 73.78% 85.60%, 72.60% 89.14%, 71.05% 92.68%, 68.82% 95.43%, 65.88% 96.79%, 62.49% 96.60%, 58.98% 95.15%, 55.68% 93.18%, 52.72% 91.54%, 50.00% 90.90%, 47.28% 91.54%, 44.32% 93.18%, 41.02% 95.15%, 37.51% 96.60%, 34.12% 96.79%, 31.18% 95.43%, 28.95% 92.68%, 27.40% 89.14%, 26.22% 85.60%, 24.90% 82.71%, 22.98% 80.81%, 20.19% 79.81%, 16.65% 79.25%, 12.83% 78.52%, 9.44% 77.10%, 7.13% 74.75%, 6.25% 71.57%, 6.72% 67.93%, 7.99% 64.26%, 9.28% 60.91%, 9.80% 58.00%, 9.13% 55.38%, 7.28% 52.80%, 4.80% 50.00%, 2.51% 46.89%, 1.25% 43.58%, 1.53% 40.36%, 3.40% 37.51%, 6.40% 35.20%, 9.76% 33.33%, 12.67% 31.59%, 14.58% 29.55%, 15.39% 26.87%, 15.45% 23.49%, 15.39% 19.64%, 15.89% 15.89%, 17.42% 12.85%, 20.07% 10.99%, 23.56% 10.43%, 27.40% 10.86%, 31.07% 11.60%, 34.22% 11.91%, 36.83% 11.19%, 39.09% 9.28%, 41.35% 6.49%, 43.89% 3.56%, 46.81% 1.33%; }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost)::before { border-radius: 0; clip-path: polygon(var(--add-circle)); rotate: 0deg; scale: 1; transition: clip-path 460ms cubic-bezier(.3, 0, .2, 1), rotate 560ms cubic-bezier(.3, 0, .2, 1), scale 200ms var(--ex-eff); }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost)[aria-expanded="true"]::before { clip-path: polygon(var(--add-cookie)); rotate: 100deg; scale: 1.12; transition: clip-path 520ms cubic-bezier(.34, 1.56, .64, 1), rotate 620ms cubic-bezier(.34, 1.56, .64, 1), scale 320ms cubic-bezier(.34, 1.56, .64, 1); }
+/* it turns for as long as the menu is open: a slow endless turn on the transform (the open/close morph uses the separate `rotate` property, so they add up). It is only paused, never removed, while closed: a circle looks the same at any angle, so closing has nothing to snap back from. */
+@keyframes ex-add-spin { to { transform: rotate(360deg); } }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost)::before { animation: ex-add-spin 7s linear infinite; animation-play-state: paused; }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost)[aria-expanded="true"]::before { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { [data-ui="expressive"] .btn.bt-add:not(.btn-ghost)::before { animation: none; } }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost):active::before { border-radius: 0; scale: .9; }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost) > svg { transition: transform 460ms cubic-bezier(.3, 0, .2, 1); }
+[data-ui="expressive"] .btn.bt-add:not(.btn-ghost)[aria-expanded="true"] > svg { transition-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* a drop-down inside a connected group: when its list is open its corners tighten and its neighbours' touching corners follow, like every other state of the group */
+[data-ui="expressive"] .bt-btngroup > .bt-select[aria-expanded="true"] { border-radius: 6px !important; }
+[data-ui="expressive"] .bt-btngroup > :has(+ .bt-select[aria-expanded="true"]) { border-top-right-radius: 6px !important; border-bottom-right-radius: 6px !important; }
+[data-ui="expressive"] .bt-btngroup > .bt-select[aria-expanded="true"] + * { border-top-left-radius: 6px !important; border-bottom-left-radius: 6px !important; }
+
+/* A slider that rests at its middle (an equalizer level: the app sets --p0): the fill runs from the middle to the handle, and the handle is a plain round dot on a plain capsule track */
+[data-ui="expressive"] .bt-range[style*="--p0"]:not(.bt-range-v):not([data-m3s])::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--rng-track) 0 min(var(--p0, 50%), var(--p, 50%)), var(--rng-fill) min(var(--p0, 50%), var(--p, 50%)) max(var(--p0, 50%), var(--p, 50%)), var(--rng-track) max(var(--p0, 50%), var(--p, 50%)) 100%); border-radius: 9999px; }
+[data-ui="expressive"] .bt-range[style*="--p0"]:not(.bt-range-v):not([data-m3s])::-moz-range-track { background: linear-gradient(to right, var(--rng-track) 0 min(var(--p0, 50%), var(--p, 50%)), var(--rng-fill) min(var(--p0, 50%), var(--p, 50%)) max(var(--p0, 50%), var(--p, 50%)), var(--rng-track) max(var(--p0, 50%), var(--p, 50%)) 100%); border-radius: 9999px; }
+[data-ui="expressive"] .bt-range[style*="--p0"]:not(.bt-range-v):not([data-m3s])::-webkit-slider-thumb { width: 1.2rem; height: 1.2rem; margin-top: calc((var(--rng-h) - 1.2rem) / 2); border-radius: 9999px; background: var(--rng-fill); box-shadow: none; border: 0; }
+[data-ui="expressive"] .bt-range[style*="--p0"]:not(.bt-range-v):not([data-m3s])::-moz-range-thumb { width: 1.2rem; height: 1.2rem; border-radius: 9999px; background: var(--rng-fill); border: 0; }
+
+/* Checkboxes in Material 3 Expressive's own form: an outlined 2dp-corner box that fills with the accent when checked (not a glass bubble) */
+[data-ui="expressive"] input[type="checkbox"] { border-radius: 5px; border: 2px solid hsl(var(--fg) / 0.6); background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-ui="expressive"] input[type="checkbox"]:checked { background: hsl(var(--accent)); border-color: hsl(var(--accent)); border-radius: 8px; }
+[data-ui="expressive"] input[type="checkbox"]:hover:not(:disabled) { border-color: hsl(var(--fg) / 0.9); }
+
+/* Connected groups (not the Triplay, which has its own): the touching corners of a button's neighbours always match that button's
+   own inner corners, while it is hovered, pressed or has its menu open (they used to catch up only after the pointer left). */
+[data-ui="expressive"] .bt-btngroup.bt-btngroup:not(.bt-triplay) > :is(.btn, .bt-select):hover + :is(.btn, .bt-select) { border-top-left-radius: 12px !important; border-bottom-left-radius: 12px !important; }
+[data-ui="expressive"] .bt-btngroup.bt-btngroup:not(.bt-triplay) > :is(.btn, .bt-select):has(+ :is(.btn, .bt-select):hover) { border-top-right-radius: 12px !important; border-bottom-right-radius: 12px !important; }
+[data-ui="expressive"] .bt-btngroup.bt-btngroup:not(.bt-triplay) > :is(.btn, .bt-select):is(:active, [aria-expanded="true"], [data-open]) + :is(.btn, .bt-select) { border-top-left-radius: 6px !important; border-bottom-left-radius: 6px !important; }
+[data-ui="expressive"] .bt-btngroup.bt-btngroup:not(.bt-triplay) > :is(.btn, .bt-select):has(+ :is(.btn, .bt-select):is(:active, [aria-expanded="true"], [data-open])) { border-top-right-radius: 6px !important; border-bottom-right-radius: 6px !important; }
+/* the sort select keeps its outer (left) corners round while hovered or open: only the join changes */
+[data-ui="expressive"] .bt-sortctl.bt-sortctl > .bt-select:hover { border-radius: var(--ex-outer) 12px 12px var(--ex-outer) !important; }
+[data-ui="expressive"] .bt-sortctl.bt-sortctl > .bt-select[aria-expanded="true"] { border-radius: var(--ex-outer) 6px 6px var(--ex-outer) !important; }
+/* a shape change never moves the buttons beside it: pressed and open buttons do not scale inside a group */
+[data-ui="expressive"] .bt-btngroup > :is(.btn, .bt-select):is(:active, [aria-expanded="true"], [data-open]) { transform: none !important; }
+
+/* artist pictures take the shape of the tile they sit in (a soft squircle), not a circle inside it */
+/* artists are people: a circle in every grid, list and page (owner, 21 Dec), unlike album art */
+[data-ui="expressive"] .bt-cover[data-kind="artist"] { border-radius: 9999px !important; }
+
+
+/* the menus draw their rows inside one list element (data-glass-list, which the Liquid Glass kit needs). That element has no box of its own here, so the rows are the tiles of the menu exactly as if they were its direct children (the tile rules above are written for both). */
+[data-ui="expressive"] .bt-menu > [data-glass-list] { display: contents; }
+
+/* ===== Seek bar =====
+   Drawn by the engine (effects/m3eSeek.ts): the played wave, the flat rest in the inactive colour, the cut round the handle and the disc that blooms into a rolling cookie are one SVG
+   overlay (.bt-m3seek) fed from the input. The input stays the real control; once the overlay is attached (data-m3seek) every native part of the input is invisible, whatever
+   the older rules above say. */
+@property --rot { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+[data-ui="expressive"] .bt-range[aria-label="Seek"] { --rng-h: 1.1rem; cursor: pointer; }
+[data-ui="expressive"] .bt-range[aria-label="Seek"]::-webkit-slider-thumb { width: 0; height: 1.6rem; margin-top: calc((1.1rem - 1.6rem) / 2); background: transparent; box-shadow: none; border: 0; }
+[data-ui="expressive"] .bt-range[aria-label="Seek"]::-moz-range-track { background: var(--rng-fill); }
+[data-ui="expressive"] .bt-range[aria-label="Seek"][data-m3seek] { background: none !important; box-shadow: none !important; }
+[data-ui="expressive"] .bt-range[aria-label="Seek"][data-m3seek]::-webkit-slider-runnable-track { background: none !important; -webkit-mask-image: none !important; mask-image: none !important; animation: none !important; box-shadow: none !important; border: 0 !important; }
+[data-ui="expressive"] .bt-range[aria-label="Seek"][data-m3seek]::-moz-range-track, [data-ui="expressive"] .bt-range[aria-label="Seek"][data-m3seek]::-moz-range-progress { background: none !important; }
+[data-ui="expressive"] .bt-range[aria-label="Seek"][data-m3seek]::-webkit-slider-thumb, [data-ui="expressive"] .bt-range[aria-label="Seek"][data-m3seek]::-moz-range-thumb { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+[data-ui="expressive"] .bt-m3seek { position: absolute; pointer-events: none; overflow: visible; }
+[data-ui="expressive"] .bt-m3seek .rest { stroke: color-mix(in oklab, hsl(var(--accent)) 22%, hsl(var(--bg))); }
+[data-ui="expressive"] .bt-m3seek .played { stroke: var(--rng-fill); }
+[data-ui="expressive"] .bt-m3seek .handle { fill: var(--rng-fill); }

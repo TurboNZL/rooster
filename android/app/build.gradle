@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'nz.turbo.rooster'
+    compileSdk 36
+    defaultConfig { applicationId 'nz.turbo.rooster'; minSdk 26; targetSdk 35; versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1'); versionName System.getenv('VERSION_NAME') ?: 'dev' }
+    signingConfigs { release { def k = System.getenv('KEYSTORE'); if (k) { storeFile file(k); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias 'rooster'; keyPassword System.getenv('KEYSTORE_PASSWORD') } } }
+    buildTypes { release { minifyEnabled false; signingConfig System.getenv('KEYSTORE') ? signingConfigs.release : null } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.14.0' }

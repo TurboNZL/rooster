@@ -1,0 +1,4 @@
+#!/bin/bash
+# opens one chat in the browser terminal
+[[ $# -eq 1 && $1 =~ ^[ab]_[0-9a-f-]{36}$ ]] || { echo "Unknown chat"; exit 1; }
+exec /usr/bin/tmux -L "${ROOSTER_TMUX:-rooster}" attach-session -t "=$1"
