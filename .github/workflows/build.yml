@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: for f in server/*.mjs server/www/*.js desktop/*.js test/*.cjs test/*.mjs; do node --check $f; done; bash -n server/setup.sh
+      - run: for f in server/*.mjs server/www/*.js desktop/*.js desktop/*.cjs test/*.cjs test/*.mjs; do node --check $f; done; bash -n server/setup.sh
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq tmux xvfb
       - run: cd desktop && npm ci && node node_modules/electron/install.js
       - run: |
@@ -35,7 +35,7 @@ jobs:
         with: { name: desktop-pictures, path: 'out/*.png' }
   desktop:
     needs: version
-    strategy: { matrix: { include: [{ os: ubuntu-latest, file: rooster-linux.AppImage }, { os: windows-latest, file: rooster-windows.exe }] } }
+    strategy: { matrix: { include: [{ os: ubuntu-latest, file: linux }, { os: windows-latest, file: windows }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -49,8 +49,13 @@ jobs:
         run: npm version --no-git-tag-version --allow-same-version '${{ needs.version.outputs.version }}'
       - run: npm run dist
         working-directory: desktop
+      - if: matrix.file == 'linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb && sudo apt-get install -y ./desktop/dist/rooster-linux.deb
+          test "$(dpkg-query -W -f='${Version}' rooster)" = '${{ needs.version.outputs.version }}'; test "$(cat /opt/Rooster/resources/package-type)" = deb; grep -q /updates /opt/Rooster/resources/app-update.yml; desktop-file-validate /usr/share/applications/rooster.desktop || true
+          timeout 12 xvfb-run -a rooster > run.log 2>&1 || test $? = 124; cat run.log; ! grep -qE 'Cannot find module|Uncaught|FATAL' run.log
       - uses: actions/upload-artifact@v4
-        with: { name: '${{ matrix.file }}', path: 'desktop/dist/${{ matrix.file }}', if-no-files-found: error }
+        with: { name: 'rooster-${{ matrix.file }}', path: "desktop/dist/rooster-*\n!desktop/dist/*.blockmap\ndesktop/dist/latest*.yml", if-no-files-found: error }
   android:
     needs: version
     runs-on: ubuntu-latest
@@ -87,7 +92,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: 'rooster-*', merge-multiple: true, path: files }
       - run: |
+          set -e
           if out=$(gh api "repos/$GITHUB_REPOSITORY/contents/release-hold?ref=main" 2>&1); then echo "::error::release-hold was set while this was building"; exit 1; fi
           grep -q 'HTTP 404' <<<"$out" || { echo "$out"; exit 1; }
+          # installed apps read these two small files to find updates; they must name files that exist, at this version
+          mkdir feeds; for y in latest.yml latest-linux.yml; do
+            grep -qx "version: ${TAG#v}" "files/$y"; for f in $(sed -nE 's/^ *(- )?(url|path): *//p' "files/$y"); do test -f "files/$f"; done
+            sed -E "s#^( *(- )?(url|path): *)#\1https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/#" "files/$y" > "feeds/$y"; rm "files/$y"; cat "feeds/$y"
+          done
+          ls -l files; test "$(ls files | wc -l)" = 4
           gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          gh release view updates --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create updates --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --title "Update feeds" --notes "Installed apps read these files to find updates. The downloads are on the numbered releases." --target "$GITHUB_SHA"
+          gh release upload updates feeds/* --repo "$GITHUB_REPOSITORY" --clobber
         env: { GH_TOKEN: '${{ github.token }}', TAG: 'v${{ needs.version.outputs.version }}' }

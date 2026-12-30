@@ -2,9 +2,9 @@
 
 # Rooster
 
-My Material 3 Expressive harness for Claude Code on Linux, built on [TurboEngine](https://github.com/TurboNZL/turboengine). It isn't a TurboSuite app.
+Use Claude Code on your Linux computers from any of your devices. Rooster puts all your chats on one private page, with apps for Linux, Windows and Android.
 
-It's one private page for all your own computers, with apps for Linux, Windows and Android. It runs the normal Claude Code you've already installed and signed in to, and never reads your password or sign-in keys.
+It runs the normal Claude Code you've already installed and signed in to, and never reads your password or sign-in keys.
 
 ## What it does
 
@@ -17,6 +17,8 @@ It's one private page for all your own computers, with apps for Linux, Windows a
 - **Chat manager:** archive, group, export, import and delete many chats at once. Deleted chats can be restored for 30 days.
 - **Usage:** see your limits, what used them, how full each chat's context is, and how the computer is doing, with recommendations worked out on your own computer.
 - **Models, effort and slash commands:** pick them under the message box, or type `/`.
+
+The design is Material 3 Expressive, built on [TurboEngine](https://github.com/TurboNZL/turboengine). Rooster isn't a TurboSuite app.
 
 ## Set it up
 
@@ -41,10 +43,11 @@ Run the same command again to update. To remove it: `bash ~/.local/share/rooster
 | | |
 | --- | --- |
 | Android | [rooster-android.apk](https://github.com/TurboNZL/rooster/releases/latest/download/rooster-android.apk) |
-| Linux | [rooster-linux.AppImage](https://github.com/TurboNZL/rooster/releases/latest/download/rooster-linux.AppImage) |
+| Debian, Ubuntu and similar | [rooster-linux.deb](https://github.com/TurboNZL/rooster/releases/latest/download/rooster-linux.deb) |
+| Other Linux | [rooster-linux.AppImage](https://github.com/TurboNZL/rooster/releases/latest/download/rooster-linux.AppImage) |
 | Windows | [rooster-windows.exe](https://github.com/TurboNZL/rooster/releases/latest/download/rooster-windows.exe) |
 
-The app asks for your page's address the first time. The Linux file has to be made executable before it opens, and needs FUSE 2 (on Ubuntu: `sudo apt install libfuse2t64`). The Windows app isn't signed, so Windows warns about it. On Android, sign in to claude.ai with an email code, because Google blocks its sign-in inside apps like this one. On an iPhone, open the page in Safari and use Share, then Add to Home Screen.
+The app asks for your page's address the first time. It tells you when a new version is out, and updates from **Settings**. The .deb asks for your password to do that, and on Android you open the downloaded file. The AppImage has to be made executable before it opens, and needs FUSE 2 (on Ubuntu: `sudo apt install libfuse2t64`). The Windows app isn't signed, so Windows warns about it. On Android, sign in to claude.ai with an email code, because Google blocks its sign-in inside apps like this one. On an iPhone, open the page in Safari and use Share, then Add to Home Screen.
 
 ## Who can reach it
 

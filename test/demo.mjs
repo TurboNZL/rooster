@@ -10,7 +10,7 @@ D="\${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; A=" $* "
 [[ "$A" == *" /context "* ]] && { echo '{"result":"**Tokens:** 62k / 200k (31%)\\n\\n### Estimated usage by category\\n\\n| Category | Tokens | Percentage |\\n|---|---|---|\\n| System prompt | 3.6k | 2% |\\n| Messages | 58k | 29% |\\n| Free space | 138k | 69% |\\n"}'; exit; }
 mkdir -p "$D/sessions"; FORK=; while [ $# -gt 0 ]; do case "$1" in --session-id) ID="$2";; --resume) SRC="$2"; ID="\${ID:-$2}";; --fork-session) FORK=1;; --remote-control) RC=1;; esac; shift; done
 [ -n "$FORK" ] && { F=$(ls "$D"/projects/*/"$SRC".jsonl | head -1); cp "$F" "$(dirname "$F")/$ID.jsonl"; }
-printf '{"pid":%s,"sessionId":"%s","status":"idle","entrypoint":"cli","version":"1.9.0"%s}' $$ "$ID" "\${RC:+,\\"bridgeSessionId\\":\\"session_demo\${ID: -4}\\"}" > "$D/sessions/$$.json"; echo "demo chat in $PWD"; exec sleep 600
+printf '{"pid":%s,"sessionId":"%s","status":"%s","entrypoint":"cli","version":"1.9.0"%s}' $$ "$ID" "$([[ "$SRC$ID" == *000000000004* ]] && echo shell || echo idle)" "\${RC:+,\\"bridgeSessionId\\":\\"session_demo\${ID: -4}\\"}" > "$D/sessions/$$.json"; echo "demo chat in $PWD"; exec sleep 600
 `, { mode: 0o755 });
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`; let n = 0;
 function machine(name, origin, port, chats, second) { const home = path.join(T, name), app = path.join(home, 'app'), accounts = { a: { dir: home + '/.claude', json: home + '/.claude.json' }, ...(second && { b: { dir: home + '/.claude-b', json: home + '/.claude-b/.claude.json', env: true } }) };

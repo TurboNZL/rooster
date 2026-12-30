@@ -51,7 +51,7 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final int PICK = 1;
     private static final String SHIM = "(()=>{if(window!==top)return;const s=(...a)=>roosterBridge.postMessage(JSON.stringify(a));let f;"
-        + "window.rooster={show:(k,u,b,t)=>s('show',k,u,b.x,b.y,b.width,b.height,t||''),hide:()=>s('hide'),cover:on=>s('cover',!!on),open:(k,u)=>s('open',k,u),nav:(k,w)=>s('nav',k,w),forget:()=>s('forget'),onLink:g=>{f=g},link:u=>f&&f(u)}})()";
+        + "window.rooster={show:(k,u,b,t)=>s('show',k,u,b.x,b.y,b.width,b.height,t||''),hide:()=>s('hide'),cover:on=>s('cover',!!on),open:(k,u)=>s('open',k,u),nav:(k,w)=>s('nav',k,w),forget:()=>s('forget'),update:{check:()=>new Promise(r=>{window.rooster.checked=r;s('check')}),run:async()=>{s('update');return{ok:false,message:'Open the downloaded file to install it.'}}},onLink:g=>{f=g},link:u=>f&&f(u)}})()";
     private SharedPreferences prefs;
     private FrameLayout root;
     private WebView page;
@@ -217,9 +217,37 @@ public class MainActivity extends Activity {
                 case "cover": covered = a.getBoolean(1); place(); return;
                 case "open": { Uri u = Uri.parse(a.getString(2)); if (isClaude(u)) outside(u); return; }
                 case "nav": { WebView w = shown == null || !shown.startsWith(a.getString(1) + ":") ? null : claude.get(shown); if (w == null) return; if ("back".equals(a.getString(2))) { if (w.canGoBack()) w.goBack(); } else w.reload(); return; }
+                case "check": check(); return;
+                case "update": outside(Uri.parse(RELEASES + "/latest/download/rooster-android.apk")); return;
                 case "forget": connect(home, "");
             }
         } catch (org.json.JSONException e) { /* not one of ours */ }
+    }
+
+    private static final String RELEASES = "https://github.com/TurboNZL/rooster/releases";
+
+    /** github.com/…/releases/latest redirects to the newest version's page, so its address names the version. */
+    private void check() {
+        String have = BuildConfig.VERSION_NAME;
+        new Thread(() -> {
+            JSONObject r = new JSONObject();
+            try {
+                r.put("current", have);
+                HttpURLConnection c = (HttpURLConnection) new URL(RELEASES + "/latest").openConnection();
+                c.setInstanceFollowRedirects(false); c.setConnectTimeout(8000); c.setReadTimeout(8000);
+                String to = c.getHeaderField("Location"), v = to == null ? "" : to.substring(to.lastIndexOf('/') + 1).replaceFirst("^v", "");
+                c.disconnect();
+                if (!v.matches("\\d+\\.\\d+\\.\\d+")) r.put("reason", "Couldn't check for updates."); else if (newer(v, have)) r.put("version", v);
+            } catch (Exception e) { try { r.put("reason", "Couldn't check for updates."); } catch (org.json.JSONException x) { /* a fixed text always fits */ } }
+            runOnUiThread(() -> { if (page != null && !isDestroyed()) page.evaluateJavascript("window.rooster?.checked?.(" + r + ")", null); });
+        }).start();
+    }
+
+    private static boolean newer(String a, String b) {
+        if (!b.matches("\\d+\\.\\d+\\.\\d+")) return false;
+        String[] x = a.split("\\."), y = b.split("\\.");
+        for (int i = 0; i < 3; i++) { int d = Integer.parseInt(x[i]) - Integer.parseInt(y[i]); if (d != 0) return d > 0; }
+        return false;
     }
 
     private void place() { for (Map.Entry<String, WebView> e : claude.entrySet()) e.getValue().setVisibility(e.getKey().equals(shown) && !covered ? View.VISIBLE : View.INVISIBLE); }

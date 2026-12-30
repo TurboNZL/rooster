@@ -72,3 +72,5 @@ dialog{border:0;color:inherit;background:var(--ex-s2);border-radius:32px;padding
 :where(.seg>button,#nav>button,.opts>*,.accs>.acc,.tips>.tip,.mrows>.mr,#slash>button,.rows>.r,#list>.c,.bt-menu:not(.pop)>button):where(:first-of-type){--a:var(--out)}:where(.seg>button,#nav>button,.opts>*,.accs>.acc,.tips>.tip,.mrows>.mr,#slash>button,.rows>.r,#list>.c,.bt-menu:not(.pop)>button):where(:last-of-type){--b:var(--out)}
 .seg>button::before,#nav>button{border-radius:var(--a) var(--b) var(--b) var(--a)}.opts>*,.accs>.acc,.tips>.tip,.mrows>.mr,#slash>button,.rows>.r,#list>.c{border-radius:var(--a) var(--a) var(--b) var(--b)}html[data-ui] .bt-menu:not(.pop):not(#x)>button{border-radius:var(--a) var(--a) var(--b) var(--b)!important}
 .pop .acc:not(.on),.pop .opts button:not([aria-current=true]):not(:hover){background:var(--ex-s1)}.pop .seg button::before{background:var(--ex-s1)}
+/* hidden, not removed: a frame without a size would shrink Claude's own terminal */
+.view[data-v=term][hidden]{display:flex!important;visibility:hidden}
