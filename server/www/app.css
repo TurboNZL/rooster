@@ -74,3 +74,4 @@ dialog{border:0;color:inherit;background:var(--ex-s2);border-radius:32px;padding
 .pop .acc:not(.on),.pop .opts button:not([aria-current=true]):not(:hover){background:var(--ex-s1)}.pop .seg button::before{background:var(--ex-s1)}
 /* hidden, not removed: a frame without a size would shrink Claude's own terminal */
 .view[data-v=term][hidden]{display:flex!important;visibility:hidden}
+*{-webkit-tap-highlight-color:transparent}
