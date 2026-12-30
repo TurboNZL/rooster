@@ -7,7 +7,7 @@ SRC=https://github.com/TurboNZL/rooster/archive/refs/heads/main.tar.gz; A="$HOME
 die() { echo; echo "Stopped: $1"; exit 1; }; ask() { local a; read -rp "$1" a < /dev/tty || die "run this in a terminal window, so it can ask you questions."; echo "$a"; }; yes() { [[ "$(ask "$1 [y/N] ")" =~ ^[Yy] ]]; }
 [ "$(uname -s)" = Linux ] || die "this only works on Linux for now (on Windows, use WSL)."; [ "$(id -u)" != 0 ] || die "run this as yourself, without sudo."
 systemctl --user show-environment >/dev/null 2>&1 || die "this needs systemd. On WSL, turn systemd on in /etc/wsl.conf first."
-if [ "${1:-}" = --remove ]; then tailscale serve --https=8444 off 2>/dev/null; systemctl --user disable --now rooster rooster-term 2>/dev/null; rm -f "$U/rooster.service" "$U/rooster-term.service"; systemctl --user daemon-reload; echo "Rooster is off on this computer. Your chats are untouched. Its settings are still in $A and $ST."; echo "If this computer is in another one's list, right-click it there to take it off."; exit 0; fi
+if [ "${1:-}" = --remove ]; then tailscale serve --https=8444 off 2>/dev/null; systemctl --user disable --now rooster rooster-term 2>/dev/null; rm -f "$U/rooster.service" "$U/rooster-term.service"; systemctl --user daemon-reload; echo "Rooster is off on this computer. Your chats are untouched. Its settings are still in $A and $ST."; echo "If this computer is in another roost's list, right-click it there to take it off."; exit 0; fi
 command -v curl >/dev/null || die "curl is missing."
 get() { local t; t=$(mktemp -d); if [ -n "$MAIN" ]; then curl -fsS -m 60 "$MAIN/setup.tar" | tar xf - -C "$t" --no-same-owner; else curl -fsSL -m 120 "$SRC" | tar xzf - -C "$t" --no-same-owner --strip-components=2 --wildcards '*/server/*'; fi && [ -s "$t/server.mjs" ] && [ -s "$t/stats.mjs" ] && mkdir -p "$A" && cp -r "$t/." "$A/" && chmod 755 "$A/attach" || die "the download failed."; rm -r "$t"; }
 if [ -s "$A/config.json" ] && [ -f "$U/rooster.service" ]; then
@@ -17,7 +17,7 @@ CL=$(command -v claude || true); [ -n "$CL" ] || die "install Claude Code and si
 [ -s "$HOME/.claude.json" ] || die "sign in to Claude Code first, by running: claude"
 command -v tailscale >/dev/null || die "install Tailscale and sign in first: https://tailscale.com/download"
 DNS=$(tailscale status --json 2>/dev/null | sed -n '/"Self"/,/}/s/.*"DNSName": "\(.*\)\.",*/\1/p' | head -1); [ -n "$DNS" ] || die "Tailscale isn't connected. Run: sudo tailscale up"
-URL="https://$DNS:8444"; [ "$URL" != "$MAIN" ] || die "this is the main computer already."
+URL="https://$DNS:8444"; [ "$URL" != "$MAIN" ] || die "this is the main roost already."
 [ -z "$MAIN" ] || curl -fsS -m 15 "$MAIN/api/state" -o /dev/null || die "can't reach $MAIN. Check that Tailscale here uses the same account."
 USED=$(tailscale serve status 2>/dev/null | grep -A3 ":8444" | grep proxy || true); case "$USED" in ''|*127.0.0.1:7680*) ;; *) die "Tailscale already uses port 8444 on this computer for something else.";; esac
 need=(); command -v tmux >/dev/null || need+=(tmux); [ -x /usr/bin/ttyd ] || need+=(ttyd); command -v node >/dev/null || need+=(nodejs)
@@ -27,7 +27,7 @@ echo "  - Only devices signed in to your Tailscale account can open it."; echo "
 [ ${#need[@]} = 0 ] || echo "  - It installs: ${need[*]} (asks for your password)"; [ "$OP" = "$USER" ] || echo "  - It lets your user manage Tailscale without a password (asks for your password)"
 echo "  - It runs in the background while you're logged in, and also when you aren't if you agree below."; echo
 yes "Go ahead?" || die "nothing was changed."
-NAME=$(ask "Name for this computer [$(hostname -s)]: "); NAME=${NAME:-$(hostname -s)}; TWO=; [ -n "$MAIN" ] || ! yes "Do you have a second Claude account you'll also use on this computer?" || TWO=1
+NAME=$(ask "Name for this roost (device) [$(hostname -s)]: "); NAME=${NAME:-$(hostname -s)}; TWO=; [ -n "$MAIN" ] || ! yes "Do you have a second Claude account you'll also use on this computer?" || TWO=1
 if [ ${#need[@]} != 0 ]; then had=1; [ -x /usr/bin/ttyd ] || had=0
   if command -v apt-get >/dev/null; then sudo apt-get install -y "${need[@]}"; elif command -v dnf >/dev/null; then sudo dnf install -y "${need[@]}"; elif command -v pacman >/dev/null; then sudo pacman -S --needed --noconfirm "${need[@]}"; else die "install these yourself, then run this again: ${need[*]}"; fi || die "couldn't install ${need[*]}."
   # some systems start an open login terminal along with ttyd; it isn't needed
