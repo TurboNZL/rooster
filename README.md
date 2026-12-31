@@ -8,7 +8,7 @@ It runs the normal Claude Code you've already installed and signed in to, and ne
 
 ## What it does
 
-- **Chats:** see every Claude Code chat on a computer, read it, reply, attach images, or start a new one. Sort them into groups, and change the folder a chat works in.
+- **Chats:** see every Claude Code chat on a computer, read it, reply, attach files, or start a new one. A message waiting its turn can be taken back and edited. Sort them into groups, and change the folder a chat works in.
 - **Roosts (devices):** switch between them at the top left, without the page reloading.
 - **Files and terminal:** browse, edit, upload and download files, or open the chat's own terminal.
 - **claude.ai inside:** the apps show claude.ai next to your chats, with a separate sign-in for each account. A browser can't do this, because claude.ai doesn't allow itself to be shown inside other websites.
