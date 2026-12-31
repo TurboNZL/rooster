@@ -31,8 +31,18 @@ else if(m=l.match(li)){const n=/\d/.test(m[1]),u=el(n?'ol':'ul');if(n)u.start=pa
 else if(/^>\s?/.test(l)){const b=[];while(i<L.length&&/^>/.test(L[i]))b.push(L[i++].replace(/^>\s?/,''));o.append(inline(b.join('\n'),el('blockquote')))}
 else if(!l.trim())i++;else{const b=[l];i++;while(i<L.length&&L[i].trim()&&!li.test(L[i])&&!/^(#{1,6}\s|>|\s*`{3}|\s*\|)/.test(L[i]))b.push(L[i++]);o.append(inline(b.join('\n'),el('p')))}}return o}
 const sum=t=>el('summary',{},ico('chev'),el('span',{textContent:t}));
+function zoomable(d,i,close){let s=1,x=0,y=0,far=0,start=null;const at=new Map();
+const middle=()=>{const r=i.getBoundingClientRect();return{x:r.x+r.width/2-x,y:r.y+r.height/2-y}},put=(ease)=>{const mx=Math.max(0,(i.offsetWidth*s-innerWidth)/2),my=Math.max(0,(i.offsetHeight*s-innerHeight)/2);x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));i.style.transition=ease&&!calm.matches?'translate .2s,scale .2s':'none';i.style.translate=`${x}px ${y}px`;i.style.scale=s;d.classList.toggle('zoomed',s>1)},
+to=(n,px,py,ease)=>{const c=middle(),was=s;s=Math.max(1,Math.min(Math.max(6,2*i.naturalWidth/(i.offsetWidth||1)),n));x=px-c.x-(px-c.x-x)*s/was;y=py-c.y-(py-c.y-y)*s/was;if(s===1)x=y=0;put(ease)},
+spread=()=>{const [a,b]=[...at.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+d.onwheel=e=>{e.preventDefault();to(s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),e.clientX,e.clientY)};
+d.onpointerdown=e=>{if(e.target.closest('.x')||e.button)return;e.preventDefault();if(!at.size){far=0;start=e.target}at.set(e.pointerId,{x:e.clientX,y:e.clientY});try{d.setPointerCapture(e.pointerId)}catch{}if(at.size>1)far=99};
+d.onpointermove=e=>{const p=at.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y,was=at.size===2&&spread();at.set(e.pointerId,{x:e.clientX,y:e.clientY});far+=Math.hypot(dx,dy);
+if(was){const now=spread();x+=now.x-was.x;y+=now.y-was.y;if(was.d)to(s*now.d/was.d,now.x,now.y)}else if(s>1){x+=dx;y+=dy;put()}};
+d.onpointerup=e=>{if(!at.delete(e.pointerId)||at.size||far>8)return;if(start!==i)return close();/* a press on the picture looks closer, and again goes back */to(s>1?1:2.5,e.clientX,e.clientY,true)};
+d.onpointercancel=e=>at.delete(e.pointerId);d.onclick=e=>{if(e.target.closest('.x'))close()}}
 function zoom(src,from){const i=el('img',{src,alt:''}),t=from&&qs('img',from),away=()=>{const a=t?.getBoundingClientRect(),b=i.getBoundingClientRect();return a?.width&&b.width?`translate(${a.x+a.width/2-b.x-b.width/2}px,${a.y+a.height/2-b.y-b.height/2}px) scale(${a.width/b.width})`:'scale(.9)'},shut=()=>{if(calm.matches)return d.close();d.classList.add('out');i.animate([{transform:'none',opacity:1},{transform:away(),opacity:0}],{duration:200,easing:'cubic-bezier(.3,0,.8,.15)',fill:'forwards'}).onfinish=()=>d.close()};
-const d=el('dialog',{className:'big',onclick:shut,oncancel:e=>{e.preventDefault();shut()},onclose:()=>{d.remove();cover(false)}},i);document.body.append(d);cover(true);d.showModal();i.style.opacity=0;i.decode().catch(()=>{}).then(()=>{i.style.opacity='';glide(i,[{transform:away(),opacity:.4},{transform:'none',opacity:1}])})}
+const d=el('dialog',{className:'big',oncancel:e=>{e.preventDefault();leave()},onclose:()=>{d.remove();cover(false)}},i,el('button',{type:'button',className:'ib x','aria-label':'Close'},ico('x'))),leave=()=>{i.style.translate=i.style.scale='';d.classList.remove('zoomed');shut()};zoomable(d,i,leave);document.body.append(d);cover(true);d.showModal();i.style.opacity=0;i.decode().catch(()=>{}).then(()=>{i.style.opacity='';glide(i,[{transform:away(),opacity:.4},{transform:'none',opacity:1}])})}
 
 const pin=new ResizeObserver(L=>{for(const{target:{v}}of L)if(v.stick&&v.log.isConnected)v.log.scrollTop=1e9}); // a taller message box, a picture arriving, a new message
 /* ---- one chat's messages; kept alive so going back to it is instant ---- */
