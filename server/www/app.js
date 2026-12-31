@@ -2,7 +2,6 @@ const $=i=>document.getElementById(i),qs=(s,r=document)=>r.querySelector(s),el=(
 const NS='http://www.w3.org/2000/svg',ico=n=>{const s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');u.setAttribute('href','#i-'+n);s.append(u);return s};
 const ks=()=>S?Object.keys(S.accounts):['a','b'];const NAME=new Proxy({},{get:(_,k)=>typeof k!=='string'?'':S?.accounts[k]?.name||'Account '+(k.charCodeAt(0)-96)}),oth=k=>ks().find(x=>x!==k),app=window.rooster,calm=matchMedia('(prefers-reduced-motion:reduce)'),phone=matchMedia('(max-width:860px)');
 const mem={get:k=>{try{return localStorage[k]}catch{}},set:(k,v)=>{try{v?localStorage[k]=v:delete localStorage[k]}catch{}}};
-document.documentElement.dataset.tone=mem.get('tone')||'';
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),glide=(e,fr,ms='def')=>{if(!calm.matches)e.animate(fr,{duration:parseInt(css(`--ex-${ms}-ms`))||400,easing:css(`--ex-${ms}`)||'ease-out'})};
 /* the highlight behind a row of tabs: one element that slides to whichever is selected */
 const slid=new ResizeObserver(L=>L.forEach(x=>pill(x.target,true)));
