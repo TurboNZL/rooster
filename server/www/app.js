@@ -71,7 +71,9 @@ function listen(){ES?.close();ES=null;if(!cur)return;const v=V,p=new URLSearchPa
 
 /* ---- choosing a chat ---- */
 const info=()=>cur&&S?.accounts[cur.k].chats.find(c=>c.id===cur.id),job=()=>cur&&S?.jobs.find(j=>j.id===cur.id);
-function tint(){document.documentElement.dataset.acc=cur?cur.k:newAcc}
+function tint(){document.documentElement.dataset.acc=cur?cur.k:newAcc;paint()}
+/* the Android app paints the bars around the page to match */
+let painted='';function paint(){if(!app?.tint)return;const m=getComputedStyle(document.documentElement).backgroundColor.match(/\d+/g);if(!m)return;const c='#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('');if(c!==painted){painted=c;app.tint(c)}}
 function select(c,o={}){const was=cur;if(!o.keep&&$('t').value!==(mem.get('d'+(cur?.id||''))||''))mem.set('d'+(cur?.id||''),$('t').value);if(c?.id!==was?.id||c?.k!==was?.k)noTerm();cur=c;for(const l of[...$('hold').children])l.remove();$('ask').hidden=true;last='';if(c){V=kept.get(c.id);if(!V){V=make(c);clear(V);V.work.before(...[70,92,55].map(w=>el('div',{className:'sk',style:`width:${w}%`})));kept.set(c.id,V);if(kept.size>8)kept.delete(kept.keys().next().value)}$('hold').append(V.log);V.log.scrollTop=V.stick?1e9:V.top}else{V=null;$('hold').append(el('div',{className:'log',style:'display:flex'},el('div',{className:'hello'},el('h2',{textContent:'What are we working on?'}),el('p',{textContent:'Pick a project, then send a message.'}))))}
 tint();starter();if(!o.keep){$('t').value=mem.get('d'+(c?.id||''))||'';grow()}head();side();setView('chat');listen();if(!phone.matches)$('t').focus();
 if(S&&was!==c&&!o.keep){glide($('hold').lastElementChild,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}]);glide($('ttl'),[{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'none'}]);if(!c&&was)glide($('start'),[{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}])}if(!o.quiet)pane('chat');const h='#'+tag()+(c?`${c.k}_${c.id}`:'new');if(location.hash!==h)history[o.replace||phone.matches?'replaceState':'pushState'](history.state,'',h)}

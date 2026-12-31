@@ -2,16 +2,21 @@ package nz.turbo.rooster;
 
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInstaller;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.Insets;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.Settings;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -39,7 +44,9 @@ import androidx.webkit.WebViewFeature;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
@@ -51,7 +58,7 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final int PICK = 1;
     private static final String SHIM = "(()=>{if(window!==top)return;const s=(...a)=>roosterBridge.postMessage(JSON.stringify(a));let f;"
-        + "window.rooster={show:(k,u,b,t)=>s('show',k,u,b.x,b.y,b.width,b.height,t||''),hide:()=>s('hide'),cover:on=>s('cover',!!on),open:(k,u)=>s('open',k,u),nav:(k,w)=>s('nav',k,w),forget:()=>s('forget'),update:{check:()=>new Promise(r=>{window.rooster.checked=r;s('check')}),run:async()=>{s('update');return{ok:false,message:'Open the downloaded file to install it.'}}},onLink:g=>{f=g},link:u=>f&&f(u)}})()";
+        + "window.rooster={show:(k,u,b,t)=>s('show',k,u,b.x,b.y,b.width,b.height,t||''),hide:()=>s('hide'),cover:on=>s('cover',!!on),open:(k,u)=>s('open',k,u),nav:(k,w)=>s('nav',k,w),forget:()=>s('forget'),update:{check:()=>new Promise(r=>{window.rooster.checked=r;s('check')}),run:f=>new Promise(r=>{window.rooster.progress=f;window.rooster.done=r;s('update')})},tint:c=>s('tint',c),onLink:g=>{f=g},link:u=>f&&f(u)}})()";
     private SharedPreferences prefs;
     private FrameLayout root;
     private WebView page;
@@ -218,13 +225,64 @@ public class MainActivity extends Activity {
                 case "open": { Uri u = Uri.parse(a.getString(2)); if (isClaude(u)) outside(u); return; }
                 case "nav": { WebView w = shown == null || !shown.startsWith(a.getString(1) + ":") ? null : claude.get(shown); if (w == null) return; if ("back".equals(a.getString(2))) { if (w.canGoBack()) w.goBack(); } else w.reload(); return; }
                 case "check": check(); return;
-                case "update": outside(Uri.parse(RELEASES + "/latest/download/rooster-android.apk")); return;
+                case "update": update(); return;
+                case "tint": tint(a.getString(1)); return;
                 case "forget": connect(home, "");
             }
         } catch (org.json.JSONException e) { /* not one of ours */ }
     }
 
     private static final String RELEASES = "https://github.com/TurboNZL/rooster/releases";
+
+    /** The bars around the page take its colour, which changes with the account. */
+    private void tint(String hex) {
+        if (!hex.matches("#[0-9a-f]{6}")) return;
+        int c = Color.parseColor(hex);
+        root.setBackgroundColor(c); getWindow().setBackgroundDrawable(new ColorDrawable(c)); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
+    }
+
+    private volatile boolean updating;
+
+    private void tell(String js) { runOnUiThread(() -> { if (page != null && !isDestroyed()) page.evaluateJavascript(js, null); }); }
+
+    private void stopped(String message) {
+        updating = false;
+        try { tell("window.rooster?.done?.(" + new JSONObject().put("ok", false).put("message", message) + ")"); } catch (org.json.JSONException e) { /* a fixed text always fits */ }
+    }
+
+    /** Downloads the newest APK straight into Android's installer, which checks it is signed like this one and asks first. */
+    private void update() {
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            stopped("Allow Rooster to install apps, then press Try again."); return;
+        }
+        if (updating) return;
+        updating = true; Installed.failed = this::stopped;
+        new Thread(() -> {
+            PackageInstaller installer = getPackageManager().getPackageInstaller();
+            int id = -1;
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(RELEASES + "/latest/download/rooster-android.apk").openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(30000);
+                if (c.getResponseCode() != 200) throw new IOException("not there");
+                long size = c.getContentLengthLong();
+                id = installer.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
+                try (PackageInstaller.Session s = installer.openSession(id)) {
+                    try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("rooster.apk", 0, size)) {
+                        byte[] b = new byte[65536]; long done = 0; int n, was = -1;
+                        while ((n = in.read(b)) > 0) { out.write(b, 0, n); done += n; int p = size > 0 ? (int) (100 * done / size) : 0; if (p != was) { was = p; tell("window.rooster?.progress?.(" + p + ")"); } }
+                        s.fsync(out);
+                    }
+                    int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                    s.commit(PendingIntent.getBroadcast(this, id, new Intent(this, Installed.class), flags).getIntentSender());
+                }
+                updating = false;
+            } catch (Exception e) {
+                if (id >= 0) try { installer.abandonSession(id); } catch (Exception x) { /* already gone */ }
+                stopped("Couldn't download the update.");
+            }
+        }).start();
+    }
 
     /** github.com/…/releases/latest redirects to the newest version's page, so its address names the version. */
     private void check() {
